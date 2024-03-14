@@ -1,9 +1,8 @@
 <template>
-  <NavBar></NavBar>
+  <h1>这是主页</h1>
 </template>
 
 <script lang='ts' setup>
-import NavBar from '../components/NavBar.vue';
 
 </script>
 

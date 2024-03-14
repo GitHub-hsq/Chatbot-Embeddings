@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap';
+import NavBar from './components/NavBar.vue';
 
 </script>
 
 <template>
+  <NavBar />
   <router-view />
 </template>
 
 <style scoped>
+
 .logo {
   height: 6em;
   padding: 1.5em;
