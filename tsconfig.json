@@ -1,0 +1,15 @@
+{
+  "include": [
+    // other files...
+    "./typed-router.d.ts"
+  ],
+  "compilerOptions": {
+    // ...
+    "moduleResolution": "Bundler",
+    "types": [
+      // other types...
+      "unplugin-vue-router/client"
+    ]
+    // other options...
+  }
+}
