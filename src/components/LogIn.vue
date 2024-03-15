@@ -4,11 +4,11 @@
             <a-form
             :model="formState"
             name="basic"
-            :label-col="{ span: 8 }"
             :wrapper-col="{ span: 16 }"
             autocomplete="off"
             @finish="onFinish"
             @finishFailed="onFinishFailed"
+            class="form-center"
             >
                 <a-form-item
                     label="账户"
@@ -35,12 +35,15 @@
                     <a-input-password v-model:value="formState.confirmedPassword" allow-clear />
                 </a-form-item>
             
-                <a-form-item v-if="!isRegister" name="remember" :wrapper-col="{ offset: 8, span: 16 }">
+                <a-form-item v-if="!isRegister" name="remember">
                     <a-checkbox v-model:checked="formState.remember">记住我</a-checkbox>
                 </a-form-item>
             
-                <a-form-item :wrapper-col="{ offset: 4, span: 16 }">
-                    <a-button type="primary" html-type="submit" style="width: 110%;">登录</a-button>
+                <a-form-item>
+                    <div id="submit-button">
+                        <a-button type="primary" html-type="submit" style="width: 100%;">登录</a-button>   
+                    </div>
+                    
                 </a-form-item>
             </a-form>
             <a-card-meta>
@@ -61,6 +64,7 @@
 </template>
 <script lang="ts" setup>
 import { reactive } from 'vue';
+import { useStore } from 'vuex';
 
 defineProps({
   titleType: {
@@ -76,8 +80,11 @@ defineProps({
 interface FormState {
     username: string;
     password: string;
+    confirmedPassword?: string;
     remember: boolean;
 }
+
+const userStore = useStore();
 
 const formState = reactive<FormState>({
     username: '',
@@ -85,8 +92,21 @@ const formState = reactive<FormState>({
     remember: true,
 });
 
+
 const onFinish = (values: any) => {
-    console.log('Success:', formState);
+    console.log('Success:', formState)
+    userStore.dispatch("user/login", {
+        data: {
+            "username": formState.username,
+            "password": formState.password
+        },
+        success(res) {
+            console.log("登录成功！")
+        },
+        error(res) {
+            console.error(res);
+        }
+    })
 };
 
 const onFinishFailed = (errorInfo: any) => {
@@ -101,6 +121,14 @@ const onFinishFailed = (errorInfo: any) => {
     align-items: center;
     background-color: transparent; 
     padding: 30px;
+    .form-center {
+        display: flex;
+        flex-direction: column;
+        #submit-button {
+            width: 100%;
+            display: flex;
+        }
+    }
     .card-meta-center {
         display: flex;
         align-content: center;
