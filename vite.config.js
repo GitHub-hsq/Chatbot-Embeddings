@@ -2,17 +2,36 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
 import VueRouter from 'unplugin-vue-router/vite'
-
+import Components from 'unplugin-vue-components/vite'
+import {
+  AntDesignVueResolver,
+  ElementPlusResolver 
+} from 'unplugin-vue-components/resolvers'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    Components({
+      resolvers: [
+        AntDesignVueResolver({
+          importStyle: false, //禁止将组件的 CSS 样式作为 JavaScript 对象导入
+        }),
+        ElementPlusResolver()
+      ],
+    }),
     VueRouter(),
     vue()
   ],
-  resolve: {// 手动配置别名
+  resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')
     }
+  },
+  css: {
+    preprocessorOptions: {
+      less: {
+        javascriptEnabled: true,
+      },
+    },
   },
 })
