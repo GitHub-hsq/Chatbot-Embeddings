@@ -5,7 +5,7 @@ export function login(data) {
 }
 
 export function register(data) {
-   return axios.post("/user/account/register/",data)
+   return axios.post("http://localhost:3000/user/account/register/",data)
 }
 
 export function getinfo(data) {

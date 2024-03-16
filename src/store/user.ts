@@ -1,4 +1,4 @@
-import { login } from "./api"
+import { login, register } from "./api"
 
 export default {
   namespaced: true,
@@ -24,15 +24,14 @@ export default {
   },
   actions: {
     // 定义 actions
-    async login(context, data) {
+    async login(context, data) {// 登录
       try {
-        const response = await login({'username': data.data.username, 'password': data.data.password})
-        if(response.data === "success") {
+        const response = await login(data.data)
+        if(response.data.message === "success") {
           // 登录成功
-          const user = response.data // 假设返回的数据中包含用户信息
-          context.commit("updateUser", user)
+          const user = response.data
           context.commit("updateToken", user.token)
-          data.success(response);
+          data.success(response.data);
         }else {
           data.error(response);
         }
@@ -40,7 +39,21 @@ export default {
       } catch (error) {
         // 登录失败
         data.error(error);
-        throw error // 将错误继续抛出，以便在调用处进行处理
+      }
+    },
+    async register(context, data) {// 注册
+      try {
+        const response = await register(data.data)
+        if(response.data.message === "success") {
+          // 注册成功
+          data.success(response);
+        }else {
+          data.error(response.data);
+        }
+
+      } catch (error) {
+        // 注册失败
+        data.error(error.data);
       }
     },
   },

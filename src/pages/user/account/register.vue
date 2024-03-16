@@ -1,15 +1,17 @@
 <template>
-    <LogIn :isRegister="true" :titleType="'用户注册'" />
+    <LogIn ref="resetDatas" :isRegister="true" :titleType="'用户注册'" />
 </template>
 <script lang="ts" setup>
 import LogIn from '../../../components/LogIn.vue';
-import { reactive } from 'vue';
+import { nextTick, reactive, ref } from 'vue';
 
 interface FormState {
     username: string;
     password: string;
     remember: boolean;
 }
+
+const resetDatas = ref()
 
 const formState = reactive<FormState>({
     username: '',
@@ -24,6 +26,10 @@ const onFinish = (values: any) => {
 const onFinishFailed = (errorInfo: any) => {
     console.log('Failed:', errorInfo);
 };
+
+nextTick(() => {
+    resetDatas.value?.resetForm()// 重置表单
+})
 </script>
 
 <style lang="less" scoped>

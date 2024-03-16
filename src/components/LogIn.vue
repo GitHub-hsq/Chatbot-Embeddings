@@ -2,7 +2,9 @@
     <div class="center-container">
         <a-card :title="titleType" :bordered="false" style="width: 350px">
             <a-form
+            ref="formRef"
             :model="formState"
+            :rules="rules"
             name="basic"
             :wrapper-col="{ span: 16 }"
             autocomplete="off"
@@ -21,40 +23,43 @@
                 <a-form-item
                     label="密码"
                     name="password"
-                    :rules="[{ required: true, message: '请输入密码!' }]"
                 >
-                    <a-input-password v-model:value="formState.password" allow-clear />
+                    <a-input-password placeholder="请输入密码" v-model:value="formState.password" allow-clear />
                 </a-form-item>
 
                 <a-form-item
                     v-if="isRegister"
                     label="确认密码"
                     name="confirmedPassword"
-                    :rules="[{ required: true, message: '请输入密码!' }]"
                 >
-                    <a-input-password v-model:value="formState.confirmedPassword" allow-clear />
+                    <a-input-password placeholder="请输入确认密码" v-model:value="formState.confirmedPassword" allow-clear />
                 </a-form-item>
             
-                <a-form-item v-if="!isRegister" name="remember">
+                <a-form-item v-if="!isRegister" name="remember" >
                     <a-checkbox v-model:checked="formState.remember">记住我</a-checkbox>
                 </a-form-item>
             
                 <a-form-item>
                     <div id="submit-button">
-                        <a-button type="primary" html-type="submit" style="width: 100%;">登录</a-button>   
+                        <a-button v-if="!isRegister" :loading="submitLoading" type="primary" html-type="submit" style="width: 100%;">登录</a-button>   
+                        <a-button v-else type="primary" html-type="submit" style="width: 100%;">注册</a-button>   
                     </div>
                     
                 </a-form-item>
             </a-form>
             <a-card-meta>
                 <template #description>
-                    <div v-if="!isRegister" class="card-meta-center">
-                        <span>还没有账户？</span>
-                        <el-link>前往注册</el-link>
+                    <div v-if="!isRegister" class="card-meta-center" style="justify-content: space-between;">
+                        <div class="contenter-center">
+                            <span>还没有账户？</span>
+                            <el-link @click="gotoRegister">前往注册</el-link>
+                        </div>
+
+                        <el-link style="margin-right: 0;">忘记密码</el-link>
                     </div>
                     <div v-else class="card-meta-center">
                         <span>已有账户，</span>
-                        <el-link>前往登录</el-link>
+                        <el-link @click="gotoLogin">前往登录</el-link>
                     </div>
     
                 </template>
@@ -63,10 +68,13 @@
     </div>
 </template>
 <script lang="ts" setup>
-import { reactive } from 'vue';
+import { nextTick, reactive, ref } from 'vue';
+import type { Rule } from 'ant-design-vue/es/form';
+import type { FormInstance } from 'ant-design-vue';
 import { useStore } from 'vuex';
+import { useRouter } from 'vue-router';
 
-defineProps({
+const props = defineProps({
   titleType: {
     type: String,
     default: '用户登录',
@@ -85,6 +93,8 @@ interface FormState {
 }
 
 const userStore = useStore();
+const router = useRouter();
+const formRef = ref<FormInstance>();
 
 const formState = reactive<FormState>({
     username: '',
@@ -92,33 +102,96 @@ const formState = reactive<FormState>({
     remember: true,
 });
 
+const submitLoading = ref<Boolean>(false)
+
+const validatePass = async (_rule: Rule, value: string) => {
+  if (value === '') {
+    return Promise.reject('请输入密码');
+  } else {
+    if (formState.confirmedPassword && formState.confirmedPassword !== '' && props.isRegister) {
+        formRef.value?.validateFields('confirmedPassword');
+    }
+    return Promise.resolve();
+  }
+};
+
+const validatePass2 = async (_rule: Rule, value: string) => {
+  if (value === '') {
+    return Promise.reject('请输入确认密码');
+  } else if (value !== formState.password) {
+    return Promise.reject("输入的两次密码不一致");
+  } else {
+    return Promise.resolve();
+  }
+};
+
+const rules: Record<string, Rule[]> = {
+  password: [{ required: true, validator: validatePass, trigger: 'change' }],
+  confirmedPassword: [{ validator: validatePass2, trigger: 'change' }],
+};
+
+// 重置表单
+const resetForm = () => {
+    formRef.value?.resetFields();
+}
+
 
 const onFinish = (values: any) => {
-    console.log('Success:', formState)
-    userStore.dispatch("user/login", {
-        data: {
-            "username": formState.username,
-            "password": formState.password
-        },
-        success(res) {
-            console.log("登录成功！")
-        },
-        error(res) {
-            console.error(res);
-        }
-    })
+    submitLoading.value = true;
+    if(!props.isRegister) { 
+        userStore.dispatch("user/login", {
+            data: formState,
+            success(res) {
+                console.log("登录成功！",res)
+                router.push("/")
+            },
+            error(res) {
+                console.log("登录失败",res);
+                submitLoading.value = false
+            }
+        })
+    }else {
+        userStore.dispatch("user/register", {
+            data: formState,
+            success(res) {
+                console.log("注册成功！")
+                router.push("/user/account/login")
+            },
+            error(res) {
+                console.log("登录失败",res);
+                submitLoading.value = false
+            }
+        })
+    }
 };
 
 const onFinishFailed = (errorInfo: any) => {
-    console.log('Failed:', errorInfo);
+    console.log('提交的数据校验失败:', errorInfo);
 };
+
+const gotoRegister = () => {
+
+    router.push('/user/account/register')
+    
+}
+const gotoLogin = () => {
+    router.push('/user/account/login')
+}
+
+defineExpose({
+    resetForm
+})
 </script>
 
 <style lang="less" scoped>
-.center-container {
+.contenter-center {
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+.center-container {
+    .contenter-center;
     background-color: transparent; 
     padding: 30px;
     .form-center {
