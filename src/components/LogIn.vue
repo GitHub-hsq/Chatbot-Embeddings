@@ -71,7 +71,7 @@
 import { nextTick, reactive, ref } from 'vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { FormInstance } from 'ant-design-vue';
-import { useStore } from 'vuex';
+import { Store, useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 
 const props = defineProps({
@@ -142,8 +142,15 @@ const onFinish = (values: any) => {
         userStore.dispatch("user/login", {
             data: formState,
             success(res) {
-                console.log("登录成功！",res)
-                router.push("/")
+                userStore.dispatch("user/getinfo", {
+                    success(rse) {
+                        router.push("/")
+                    },
+                    error(error) {
+                        console.log("获取用户信息失败进行对应的处理")
+                    }
+                })
+                
             },
             error(res) {
                 console.log("登录失败",res);

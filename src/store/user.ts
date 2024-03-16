@@ -1,4 +1,4 @@
-import { login, register } from "./api"
+import { login, register, getinfo } from "./api"
 
 export default {
   namespaced: true,
@@ -20,6 +20,13 @@ export default {
     },
     updateToken(state, token) {
       state.token = token
+    },
+    logout(state) {
+      state.id = ''
+      state.username = ''
+      state.photo = ''
+      state.token = ''
+      state.is_login = false
     }
   },
   actions: {
@@ -56,6 +63,23 @@ export default {
         data.error(error.data);
       }
     },
+    async getinfo(context, data) {
+      try {
+        const response = await getinfo({headers: {Authorization: "Bearer " + context.state.token}})
+        if(response.data.message === "success") {
+          context.commit("updateUser", {...response.data, is_login: true });
+          data.success(response.data)
+        }else {
+          data.error(response.data)
+        }
+
+      } catch (error) {
+        data.error(error.data)
+      }
+    },
+    logout(context) {
+      context.commit("logout")
+    }
   },
   // 用于将state中的数据进行加工
   getters: {

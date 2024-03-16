@@ -18,18 +18,25 @@
                         <router-link :class="{ 'nav-link active': router_name === '/ranklist', 'nav-link': router_name !== '/ranklist'}" to="/ranklist">排行榜</router-link>
                         </li>
                     </ul>
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav" v-if="userStore.state.user.is_login">
                         <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Dropdown link
+                            {{userStore.state.user.username}}
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li>
                                 <router-link class="dropdown-item" to="/user/bot">我的bot</router-link>
                             </li>
                             <li><a class="dropdown-item" href="#">个人信息</a></li>
-                            <li><a class="dropdown-item" href="#">退出登录</a></li>
+                            <li><a class="dropdown-item" @click="logout">退出登录</a></li>
                         </ul>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav" v-else>
+                        <li class="nav-item dropdown">
+                            <router-link class="nav-link" to="/user/account/login" role="button">
+                                登录
+                            </router-link>
                         </li>
                     </ul>
                 </div>
@@ -43,9 +50,16 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
 const router = useRoute();
+const userStore = useStore();
+
 let router_name = computed(() => router.name)
+
+const logout = () => {
+    userStore.dispatch("user/logout")
+}
 </script>
 
 <style scoped>

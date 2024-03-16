@@ -9,5 +9,5 @@ export function register(data) {
 }
 
 export function getinfo(data) {
-   return axios.get("/user/account/info/",data)
+   return axios.get("http://localhost:3000/user/account/info/",data)
 }
