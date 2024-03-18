@@ -1,13 +1,15 @@
 import axios from "axios";
 
+const apiURL = import.meta.env.VITE_REACT_APP_API_URL;
+
 export function login(data) {
-   return axios.post("http://localhost:3000/user/account/token/",data)
+   return axios.post(`${apiURL}/user/account/token/`,data)
 }
 
 export function register(data) {
-   return axios.post("http://localhost:3000/user/account/register/",data)
+   return axios.post(`${apiURL}/user/account/register/`,data)
 }
 
 export function getinfo(data) {
-   return axios.get("http://localhost:3000/user/account/info/",data)
+   return axios.get(`${apiURL}/user/account/info/`,data)
 }

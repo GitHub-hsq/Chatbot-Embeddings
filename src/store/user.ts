@@ -38,6 +38,7 @@ export default {
           // 登录成功
           const user = response.data
           context.commit("updateToken", user.token)
+          localStorage.setItem("jwt_token", user.token)
           data.success(response.data);
         }else {
           data.error(response);
@@ -79,6 +80,7 @@ export default {
     },
     logout(context) {
       context.commit("logout")
+      localStorage.removeItem("jwt_token")
     }
   },
   // 用于将state中的数据进行加工

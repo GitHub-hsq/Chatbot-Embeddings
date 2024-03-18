@@ -71,7 +71,7 @@
 import { nextTick, reactive, ref } from 'vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { FormInstance } from 'ant-design-vue';
-import { Store, useStore } from 'vuex';
+import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 
 const props = defineProps({
@@ -101,6 +101,8 @@ const formState = reactive<FormState>({
     password: '',
     remember: true,
 });
+
+
 
 const submitLoading = ref<Boolean>(false)
 

@@ -2,6 +2,24 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap';
 import NavBar from './components/NavBar.vue';
+import { useStore } from "vuex"
+
+const store = useStore();
+
+(()=> {
+    const jwt_token = localStorage.getItem("jwt_token");
+    if(jwt_token) {
+        store.commit("user/updateToken", jwt_token)
+        store.dispatch("user/getinfo", {
+            success(rse) {
+              
+            },
+            error(error) {
+                
+            }
+        })
+    }
+})()
 
 </script>
 

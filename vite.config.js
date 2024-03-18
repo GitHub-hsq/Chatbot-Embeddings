@@ -19,7 +19,7 @@ export default defineConfig({
         ElementPlusResolver()
       ],
     }),
-    VueRouter(),
+    VueRouter(),//自动配置路由
     vue()
   ],
   resolve: {

@@ -18,6 +18,7 @@
                         <router-link :class="{ 'nav-link active': router_name === '/ranklist', 'nav-link': router_name !== '/ranklist'}" to="/ranklist">排行榜</router-link>
                         </li>
                     </ul>
+                    {{ userStore.state.user.is_login }}
                     <ul class="navbar-nav" v-if="userStore.state.user.is_login">
                         <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
