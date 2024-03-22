@@ -9,13 +9,13 @@
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/pk', 'nav-link': router_name !== '/pk'}" aria-current="page" to="/pk">对战</router-link>
+                        <router-link :class="{ 'nav-link active': router_name === '/chat', 'nav-link': router_name !== '/chat'}" aria-current="page" to="/chat">劳动小哈</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/record', 'nav-link': router_name !== '/record'}" to="/record">对局列表</router-link>
+                        <router-link :class="{ 'nav-link active': router_name === '/dataManagement', 'nav-link': router_name !== '/dataManagement'}" to="/dataManagement">数据上传</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/ranklist', 'nav-link': router_name !== '/ranklist'}" to="/ranklist">排行榜</router-link>
+                        <router-link :class="{ 'nav-link active': router_name === '/dataManagement', 'nav-link': router_name !== '/dataManagement'}" to="/dataManagement">排行榜</router-link>
                         </li>
                     </ul>
                     {{ userStore.state.user.is_login }}

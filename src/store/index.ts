@@ -1,6 +1,7 @@
 import { createStore } from 'vuex'
 import ModuleUser from './user'
 import ModuleLogin from './login'
+import OpenAI from './OpenAI'
 
 export default createStore({
   state: {
@@ -15,6 +16,7 @@ export default createStore({
   modules: {
     // 可以将不同模块的 store 拆分到单独的文件中
     user: ModuleUser,
-    login: ModuleLogin
+    login: ModuleLogin,
+    ai: OpenAI
   }
 })

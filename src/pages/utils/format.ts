@@ -13,7 +13,7 @@ export function prettyObject(msg: any) {
 }
 
 export function getHeaders() {
-  const apiKey = 'sk-xelMFSsau8vAx93L26C4Ed9eE74d4f4bBa641bD837101232';
+  const apiKey = 'sk-7y2Ojeb7Sm2k3Elq9a787fD32f6b4659BeD6AbFbAb94975c';
   const headers = {
     "Content-Type": "application/json",
     "x-requested-with": "XMLHttpRequest",

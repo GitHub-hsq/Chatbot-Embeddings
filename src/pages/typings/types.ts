@@ -17,6 +17,7 @@ export interface LLMConfig {
 }
 
 export interface ChatOptions {
+  type: String
   messages: RequestMessage[];
   config: LLMConfig;
 
