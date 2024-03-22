@@ -20,6 +20,8 @@ export interface ChatOptions {
   type: String
   messages: RequestMessage[];
   config: LLMConfig;
+  embeddingModel?: String;
+  question?: String;
 
   onUpdate?: (message: string, chunk: string) => void;
   onFinish?: (message: string) => void;

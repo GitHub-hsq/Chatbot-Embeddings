@@ -98,12 +98,12 @@
   let remainText = "";
   const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
   const options: ChatOptions = {
-    type: 'OpenAISend',
+    type: 'OpenAISend',// 默认不连接数据库
     messages: [ 
-      {
-        role: "user",
-        content: "你觉得当人超越光速会发生什么？\n"
-      }
+      // {
+      //   role: "user",
+      //   content: "你觉得当人超越光速会发生什么？\n"
+      // }
     ],
     config: {
       stream: true,
@@ -255,17 +255,28 @@
       } 
     })
 
-    if(store.state.ai.socket) {
-      store.state.ai.socket.send(JSON.stringify({type: "OpenAISend",model: "text-embedding-3-small", message: Prompt}));// 将问题发送给后端进行余弦相似度匹配
-
-    }
-    
     options.messages.push({
       role: "user",
       content: `${Prompt}\n`
     })
+
+    if(store.state.ai.socket) {
+      if(connectDatabase) {
+        options.question = Prompt
+      }
+      store.state.ai.socket.send(JSON.stringify(options));// 搜索
+      comments.value = [
+        ...comments.value,
+        {
+          author: 'OpenAI',// 注释作者的元素
+          avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
+          content: '',// 言论
+          datetime: new Date().toLocaleString(),// 时间
+        },  
+      ];
+    }
   
-   await chat(options, outMessages);//提问
+  //  await chat(options, outMessages);//提问
   
     submitting.value = false;
   
@@ -278,54 +289,62 @@
     }
   }
 
-  const socketUrl = `ws://localhost:3000/websocket/${store.state.user.token}`;
-  let socket = new WebSocket(socketUrl); // 初始化为null，表示未连接
-
-  socket.onopen = () => {
-        store.commit("ai/updateSocket", socket);
-        socket.send(JSON.stringify(options));
-        connectLoading.value = false
-        console.log("连接websocket成功", socket);
-      };
-
   // 链接数据库搜索
   const switchConnectDatabase = (value: boolean) => {
     connectLoading.value = true
     if (value) {
-      
-     // socket = new WebSocket(socketUrl);
-
-      socket.onopen = () => {
-        store.commit("ai/updateSocket", socket);
-        socket.send(JSON.stringify(options));
-        connectLoading.value = false
-        console.log("连接websocket成功", socket);
-      };
-
-      socket.onerror = (error) => {
-        connectLoading.value = false
-        console.error("WebSocket error:", error);
-      };
+      options.type = "OpenAISendData"// 链接数据库进行搜索
+      options.embeddingModel = "text-embedding-3-small"
     } else {
-      if (socket) {
-        socket.close();
-        store.commit("ai/updateSocket", null);
-        connectLoading.value = false
-        console.log("websocket已关闭", socket);
-      }
+      options.type = "OpenAISend"// 不链接数据库搜索
+      delete options.embeddingModel
     }
+    connectLoading.value = false
+  };
+
+  const socketUrl = `ws://localhost:3000/websocket/${store.state.user.token}`;
+  let socket = new WebSocket(socketUrl); // 初始化为null，表示未连接
+
+  socket.onopen = () => {
+    store.commit("ai/updateSocket", socket);
+    console.log("连接websocket成功", socket);
+  };
+
+  socket.onerror = (error) => {
+    connectLoading.value = false
+    console.error("WebSocket error:", error);
   };
 
   socket.onmessage = (msg) => {
-    console.log("返回的数据是:",msg.data)
+    if (msg.data === "[DONE]") {// 消息返回结束了，否则会出现bug
+      finish()
+      return 
+    }
+    const text = msg.data;
+    try {
+      const json = JSON.parse(text) as IChoices;
+      const delta = json.choices[0]?.delta?.content;
+      if (delta) {
+        remainText += delta;
+        comments.value[comments.value.length - 1].content += delta;
+        let container = document.querySelector('.list');
+        if(container) {
+          container.scrollTop = container.scrollHeight;
+        } 
+      }
+    } catch (e) {
+      console.error("[Request] parse error", text);
+    }
   }
 
   socket.onclose = () => {
-    console.log("链接关闭了", store.state.ai.socket)
+    connectDatabase.value =false
+    console.log("WebSocket链接关闭了", store.state.ai.socket)
   }
   
   onUnmounted(() => {
     socket.close()
+    connectLoading.value = false
     store.commit("ai/updateSocket", null)
   })
   </script>
