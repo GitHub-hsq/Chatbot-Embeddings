@@ -22,6 +22,7 @@ declare module 'vue' {
     ASpace: typeof import('ant-design-vue/es')['Space']
     ASwitch: typeof import('ant-design-vue/es')['Switch']
     ATextarea: typeof import('ant-design-vue/es')['Textarea']
+    AUploadDragger: typeof import('ant-design-vue/es')['UploadDragger']
     ElLink: typeof import('element-plus/es')['ElLink']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     LogIn: typeof import('./src/components/LogIn.vue')['default']

@@ -1,7 +1,11 @@
 <template>
     <div class="onecenter">
-      <a-space direction="vertical">
-        <a-switch v-model:checked="connectDatabase" :loading="connectLoading" @change="switchConnectDatabase" />
+      <a-space class="connectStatus">
+        <div>        
+          <span class="database-status">数据库连接状态：</span>
+          <a-switch v-model:checked="connectDatabase" :loading="connectLoading" @change="switchConnectDatabase" />
+        </div>
+
       </a-space>
       <a-list
         bordered
@@ -79,6 +83,7 @@
   import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
   import type { ChatOptions, IChoices } from '../typings/types';
   import { prettyObject, getHeaders } from "../utils/format";
+  import { message } from 'ant-design-vue';
   
   import { useStore, Store } from 'vuex';
   
@@ -293,6 +298,11 @@
   const switchConnectDatabase = (value: boolean) => {
     connectLoading.value = true
     if (value) {
+      if(!store.state.ai.socket) {
+        message.error("数据库链接失败")
+        connectLoading.value = false
+        return
+      }
       options.type = "OpenAISendData"// 链接数据库进行搜索
       options.embeddingModel = "text-embedding-3-small"
     } else {
@@ -357,6 +367,17 @@
   
   .onecenter {
     margin: 0 10px;
+    .connectStatus {
+      display: flex;
+      justify-content: end;
+      margin: 10px 10px;
+      .database-status {
+        font-family: Arial, sans-serif; /* 设置字体 */
+        font-size: 16px; /* 设置字体大小 */
+        font-weight: bold; /* 设置字体粗细 */
+        color: #333; /* 设置字体颜色 */
+      }
+    }
   }
   
   .list {

@@ -12,7 +12,7 @@
                         <router-link :class="{ 'nav-link active': router_name === '/chat', 'nav-link': router_name !== '/chat'}" aria-current="page" to="/chat">劳动小哈</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/dataManagement', 'nav-link': router_name !== '/dataManagement'}" to="/dataManagement">数据上传</router-link>
+                        <router-link :class="{ 'nav-link active': router_name === '/uploadFile', 'nav-link': router_name !== '/uploadFile'}" to="/uploadFile">数据上传</router-link>
                         </li>
                         <li class="nav-item">
                         <router-link :class="{ 'nav-link active': router_name === '/dataManagement', 'nav-link': router_name !== '/dataManagement'}" to="/dataManagement">排行榜</router-link>

@@ -13,3 +13,7 @@ export function register(data) {
 export function getinfo(data) {
    return axios.get(`${apiURL}/user/account/info/`,data)
 }
+
+export function sendTextEmbedding(data, headers) {
+   return axios.post(`${apiURL}/chat/uploadText`,data, headers)
+}
