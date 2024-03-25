@@ -18,60 +18,36 @@
       >
         <template #renderItem="{ item }">
           <a-list-item class="list-item">
-            <a-comment
+            <!-- AI回答 -->
+            <commentItem
               v-if="item.author === 'OpenAI'"
-              :author="item.author"
-              :datetime="item.datetime"
-              style="width: 100%;"
-            >
-              <template #avatar>
-                <img :src="item.avatar" class="avatarIMG">
-              </template>
-              <template #content>
-                <a-card :bordered="false" :class="{'aquamarine': item.author === 'OpenAI', 'default-color': item.author !== 'OpenAI'}">
-                  <a-card-meta>
-                    <template #description>
-                      <a-textarea v-bind:value="item.content" :bordered="false" auto-size></a-textarea>
-                    </template>
-                  </a-card-meta>
-                </a-card>
-              </template>
-            </a-comment>
-            <a-comment
+              :openAIauthorName="item.author"
+              :openAIauthorTime="item.datetime"
+              :openAIcontent="item.content"
+            ></commentItem>
+
+            <!-- 用户提问 -->
+            <commentItem
               v-else
-              :author="item.author"
-              :datetime="item.datetime"
-              style="width: 100%;"
-              :class="{'mirror': item.author === 'OpenAI'}" 
-            >
-              <template #avatar>
-                <img :src="item.avatar" class="avatarIMG">
-              </template>
-              <template #content>
-                <a-card :bordered="false" :class="{'aquamarine': item.author === 'OpenAI', 'default-color': item.author !== 'OpenAI'}">
-                  <a-card-meta>
-                    <template #description>
-                      <a-textarea v-bind:value="item.content" :bordered="false" auto-size></a-textarea>
-                    </template>
-                  </a-card-meta>
-                </a-card>
-              </template>
-            </a-comment>
+              messageType="Role"
+              :authorName="item.author"
+              :authorTime="item.datetime"
+              :avatar="item.avatar"
+              :content="item.content"
+            ></commentItem>
+            
           </a-list-item>
         </template>
       </a-list>
   
       <a-comment>
-        <template #avatar>
-          <a-avatar src="https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp" alt="Han Solo" />
-        </template>
         <template #content>
-          <a-form-item>
-            <a-textarea v-model:value="value" placeholder="请输入" @keydown="handleKeyDown" :auto-size="{ minRows: 2, maxRows: 5 }" style="max-width:90%" />
-            <a-button style="margin-left: 20px;" html-type="submit" :loading="submitting" type="primary" @click="handleSubmit">
+          <div class="inputContent">
+            <a-textarea v-model:value="value" placeholder="请输入" @keydown="handleKeyDown" :auto-size="{ minRows: 2, maxRows: 5 }" class="inputBody" />
+            <a-button class="subminButton" html-type="submit" :loading="submitting" type="primary" @click="handleSubmit">
               提交
             </a-button>
-          </a-form-item>
+          </div>
         </template>
       </a-comment>
   
@@ -79,29 +55,44 @@
   </template>
   
   <script setup lang="ts">
-  import { nextTick, onUnmounted, ref } from 'vue'
+  import { nextTick, onUnmounted, ref, computed } from 'vue'
   import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
   import type { ChatOptions, IChoices } from '../typings/types';
   import { prettyObject, getHeaders } from "../utils/format";
   import { message } from 'ant-design-vue';
-  
   import { useStore, Store } from 'vuex';
+  import commentItem from '../../components/chat/commentItem.vue';
   
   type Comment = Record<string, string>;
 
   const store = useStore();
   
-  const comments = ref<Comment[]>([]);// 评论列表
+  const comments = ref<Comment[]>([
+    {
+      author: 'OpenAI',// 注释作者的元素
+      avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
+      content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
+      datetime: new Date().toLocaleString(),// 时间
+    },  
+    {
+      author: '捉着',// 注释作者的元素
+      avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
+      content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
+      datetime: new Date().toLocaleString(),// 时间
+    },  
+  ]);// 评论列表
   const submitting = ref<boolean>(false);// 提交按钮是否可用
   const value = ref<string>('');// 评论内容
   const outMessages = ref<any>('');
   const connectDatabase = ref<Boolean>(false);// 链接数据库
   const connectLoading = ref<Boolean>(false);
+  const AiavatarUrl = ref<String>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
   
   let finished = false;
   let responseText = "";
   let remainText = "";
   const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
+
   const options: ChatOptions = {
     type: 'OpenAISend',// 默认不连接数据库
     messages: [ 
@@ -352,14 +343,30 @@
     console.log("WebSocket链接关闭了", store.state.ai.socket)
   }
   
+  // 创建一个计算属性来根据内容长度调整宽度
+  const textareaWidth = computed(() => {
+      const baseWidth = (('OpenAI').length + new Date().toLocaleString().length/2) * 14; // 基础宽度为用户名和时间的长度
+      const charWidth = 14; // 字体大小为 14px
+      const maxChars = 55;// 字数节点
+      const length = remainText.length;// AI回答的内容
+      if (length <= maxChars) {// 如果字数少于55
+          return `${length * charWidth + baseWidth}px`;
+      }
+      return '70%'; // 超过 55 个字符时，宽度为 70%
+  });
+
+  const handleInput = (text) => {
+
+  }
+
   onUnmounted(() => {
     socket.close()
     connectLoading.value = false
     store.commit("ai/updateSocket", null)
   })
-  </script>
+</script>
   
-  <style lang="less" scoped>
+<style lang="less" scoped>
   .userInput {
     display: flex;
     flex-direction: column;
@@ -389,10 +396,12 @@
     overflow-x: hidden;
     scroll-behavior: smooth; /* 平滑滚动效果 */
     .list-item {
-      max-width: 70%;
+      max-width: 100%;
       display: flex;
-      .mirror > div{
-        direction: row-reverse;
+      .mirror {
+        .ant-comment-inner {
+          flex-direction: row-reverse;
+        }
       }
     }
     .aquamarine {
@@ -404,5 +413,16 @@
     }
   }
   
-  </style>
+  .inputContent {
+    display: flex;
+    align-items: end;
+    .inputBody {
+      flex: 9;
+    }
+    .subminButton {
+      flex: 1;
+      margin: 3px 10px;
+    }
+  }
+</style>
   

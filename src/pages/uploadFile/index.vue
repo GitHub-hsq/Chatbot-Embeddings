@@ -10,7 +10,8 @@
                 action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
                 @change="handleChange"
                 @drop="handleDrop"
-                style="display: flex; justify-content: center; width: 80%;"
+                style="width: 80%;"
+                class="display_column"
                 >
                     <p class="ant-upload-drag-icon">
                         <inbox-outlined></inbox-outlined>

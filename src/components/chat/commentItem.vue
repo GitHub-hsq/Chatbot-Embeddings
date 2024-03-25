@@ -1,0 +1,181 @@
+<template>
+    <div class="bodySubject" v-if="messageType === 'Role'">
+        <!-- 头像部分 -->
+        <div slot="avatar" class="avatar">
+            <a-avatar :src="avatar" alt="Han Solo" />
+        </div>
+        <!-- 内容部分 -->
+        <div slot="conter" class="conter" :style="{width: textareaWidth}">
+            <div slot="conter-author" class="conter-author">
+                <span slot="author-name" class="ant-comment-content-author-name">{{ authorName }} </span>
+                <span slot="author-time" class="ant-comment-content-author-time">{{ authorTime }} </span>
+            </div>
+            <div slot="conter-detail" class="conter-detail">
+                <a-card :bordered="false" class="card-center">
+                    <a-card-meta style="width: 100%;">
+                        <template #description>
+                            <a-textarea ref="textareaRef" v-bind:value="content" style="padding: 0;" :bordered="false" autoSize></a-textarea>
+                        </template>
+                    </a-card-meta>
+                </a-card>
+            </div>
+        </div> 
+    </div>
+
+    <div class="openAIBodySubject" v-if="messageType === 'OpenAI'">
+        <!-- 头像部分 -->
+        <div slot="openAIavatar" class="openAIavatar">
+            <a-avatar :src="openAIavatarUrl" alt="Han Solo" />
+        </div>
+        <!-- 内容部分 -->
+        <div slot="openAIconter" class="openAIconter" :style="{width: OpenAItextareaWidth}">
+            <div slot="openAI-conter-author" class="openAI-conter-author">
+                <span slot="openAI-author-name" class="openAI-author-name">{{ openAIauthorName }} </span>
+                <span slot="openAI-author-time" class="openAI-author-time">{{ openAIauthorTime }} </span>
+            </div>
+            <div slot="openAI-conter-detail" class="openAI-conter-detail">
+                <a-card :bordered="false" class="openAI-card-center">
+                    <a-card-meta style="width: 100%;">
+                        <template #description>
+                            <a-textarea ref="openAITextareaRef" v-bind:value="openAIcontent" style="padding: 0;" :bordered="false" autoSize></a-textarea>
+                        </template>
+                    </a-card-meta>
+                </a-card>
+            </div>
+        </div> 
+    </div>
+
+</template>
+
+<script lang='ts' setup>
+import { ref, computed } from 'vue'
+
+const props = defineProps({
+    messageType: {
+        type: String,
+        default: 'OpenAI'
+    },
+    avatar: {
+        type: String,
+        default: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp'
+    },
+    authorName: {
+        type: String,
+        default: '大帅比'
+    },
+    authorTime: {
+        type: String,
+        default: new Date().toLocaleString()
+    },
+    content: {
+        type: String,
+        default: ''
+    },
+    openAIauthorName: {
+        type: String,
+        default: 'OpenAI'
+    },
+    openAIauthorTime: {
+        type: String,
+        default: new Date().toLocaleString()
+    },
+    openAIcontent: {
+        type: String,
+        default: '...'
+    },
+})
+
+const textareaRef = ref(null);
+const openAITextareaRef = ref(null);
+const openAIavatarUrl = ref<String>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
+
+// 创建一个计算属性来根据内容长度调整宽度
+const textareaWidth = computed(() => {
+    const baseWidth = (props.authorName.length + props.authorTime.length/2) * 14; // 基础宽度为用户名和时间的长度
+    const charWidth = 14; // 字体大小为 14px
+    const maxChars = 55;// 字数节点
+    const length = props.content.length;
+    if (length <= maxChars) {// 如果字数少于55
+        return `${length * charWidth + baseWidth}px`;
+    }
+    return '70%'; // 超过 55 个字符时，宽度为 70%
+});
+
+// 创建一个计算属性来根据内容长度调整宽度
+const OpenAItextareaWidth = computed(() => {
+    const baseWidth = (props.openAIauthorName.length + props.openAIauthorTime.length/2) * 14; // 基础宽度为用户名和时间的长度
+    const charWidth = 14; // 字体大小为 14px
+    const maxChars = 55;// 字数节点
+    const length = props.openAIcontent.length;
+    if (length <= maxChars) {// 如果字数少于55
+        return `${length * charWidth + baseWidth}px`;
+    }
+    return '70%'; // 超过 55 个字符时，宽度为 70%
+});
+
+</script>
+
+<style lang="less" scoped>
+.bodySubject {
+    width: 100%;
+    display: flex;
+    flex-direction: row-reverse;
+    .avatar {
+        margin-left: 12px;
+    }
+    .conter {
+        max-width: 70%;
+        font-size: 14px;
+        .conter-author {
+            display: flex;
+            flex-wrap: nowrap;
+            flex-direction: row-reverse;
+            margin-bottom: 4px;
+            
+            .ant-comment-content-author-name {
+                padding-left: 8px;
+                color: rgba(0, 0, 0, 0.45);
+            }
+            .ant-comment-content-author-time {
+                padding-left: 8px;
+                color: rgba(0, 0, 0, 0.25);
+            }
+        }
+        .conter-detail {
+            width: 100%;
+            .card-center {
+                padding: -10px;
+                width: 100%;
+                /* background-color: rgb(148, 252, 200); */
+                background-color: aquamarine;
+            }
+        }
+    }
+
+}
+
+.openAIBodySubject {
+    display: flex;
+    width: 100%;
+    .openAIavatar {
+        margin-right: 12px;
+    }
+    .openAIconter {
+        max-width: 70%;
+        font-size: 14px;
+        .openAI-conter-author {
+            display: flex;
+            flex-wrap: nowrap;
+            margin-bottom: 4px;
+            .openAI-author-name {
+                padding-right: 8px;
+                color: rgba(0, 0, 0, 0.45);
+            }
+            .openAI-author-time {
+                padding-right: 8px;
+                color: rgba(0, 0, 0, 0.25);
+            }
+        }
+    }
+}
+</style>
