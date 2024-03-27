@@ -109,6 +109,7 @@ const sendMessage = () => {
 }
 .upload_center {
     .display_column;
+    background-color: #f9f9f9;
     width: 80vw;
 }
 

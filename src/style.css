@@ -82,6 +82,13 @@ body {
   display: flex;
   min-width: 320px;
   min-height: 100vh;
-  background-image: url('./assets/images/taikongdianti.jpg');
-  background-size: cover;
+  /* background-image: url('./assets/images/taikongdianti.jpg');
+  background-size: cover; */
+  overflow-x: hidden;
+}
+
+#app {
+  margin: 0 0;
+  background-color: #f9f9f9;
+  text-align: center;
 }

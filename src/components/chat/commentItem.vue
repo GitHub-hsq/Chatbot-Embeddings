@@ -25,7 +25,9 @@
     <div class="openAIBodySubject" v-if="messageType === 'OpenAI'">
         <!-- 头像部分 -->
         <div slot="openAIavatar" class="openAIavatar">
-            <a-avatar :src="openAIavatarUrl" alt="Han Solo" />
+            <span class="ant-avatar ant-avatar-circle ant-avatar-image css-dev-only-do-not-override-1hsjdkk">
+                <img style="transform: translateX(1px);" src="../../assets/static/ChatGPT.svg" alt="加载失败！"/>
+            </span>
         </div>
         <!-- 内容部分 -->
         <div slot="openAIconter" class="openAIconter" :style="{width: OpenAItextareaWidth}">
@@ -178,4 +180,10 @@ const OpenAItextareaWidth = computed(() => {
         }
     }
 }
+
+
+:deep(.ant-card-body) {
+    padding: 15px 15px;
+}
+
 </style>

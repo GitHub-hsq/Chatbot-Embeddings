@@ -1,12 +1,24 @@
 <template>
     <div class="onecenter">
+
       <a-space class="connectStatus">
+        <div class="selectModel">
+          <a-select
+            ref="selectModelRef"
+            :bordered="false"
+            v-model:value="chatModel"
+            style="min-width: 130px;"
+          >
+          <a-select-option v-for="option in selectModelOptions" :key="option.value" :value="option.value" :style="{ fontSize: '16px' }">{{ option.label }}</a-select-option>
+          </a-select>
+        </div>
+
         <div>        
           <span class="database-status">数据库连接状态：</span>
           <a-switch v-model:checked="connectDatabase" :loading="connectLoading" @change="switchConnectDatabase" />
         </div>
-
       </a-space>
+
       <a-list
         bordered
         :split="false"
@@ -14,7 +26,6 @@
         :header="`共 ${comments.length} 条对话`"
         item-layout="horizontal"
         class="list "
-        id="scroller"
       >
         <template #renderItem="{ item }">
           <a-list-item class="list-item">
@@ -40,10 +51,10 @@
         </template>
       </a-list>
   
-      <a-comment>
+      <a-comment class="inputComment">
         <template #content>
           <div class="inputContent">
-            <a-textarea v-model:value="value" placeholder="请输入" @keydown="handleKeyDown" :auto-size="{ minRows: 2, maxRows: 5 }" class="inputBody" />
+            <a-textarea v-model:value="value" placeholder="请输入" @keydown="handleKeyDown" :auto-size="{ minRows: 3, maxRows: 5 }" class="inputBody" />
             <a-button class="subminButton" html-type="submit" :loading="submitting" type="primary" @click="handleSubmit">
               提交
             </a-button>
@@ -52,64 +63,85 @@
       </a-comment>
   
     </div>
-  </template>
-  
-  <script setup lang="ts">
-  import { nextTick, onUnmounted, ref, computed } from 'vue'
-  import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
-  import type { ChatOptions, IChoices } from '../typings/types';
-  import { prettyObject, getHeaders } from "../utils/format";
-  import { message } from 'ant-design-vue';
-  import { useStore, Store } from 'vuex';
-  import commentItem from '../../components/chat/commentItem.vue';
-  
-  type Comment = Record<string, string>;
+</template>
 
-  const store = useStore();
+<script setup lang="ts">
+import { nextTick, onUnmounted, ref, computed } from 'vue'
+import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
+import type { ChatOptions, IChoices } from '../typings/types';
+import type { SelectProps } from 'ant-design-vue';
+import { prettyObject, getHeaders } from "../utils/format";
+import { message } from 'ant-design-vue';
+import { useStore, Store } from 'vuex';
+import type { MenuProps } from 'ant-design-vue';
+import commentItem from '../../components/chat/commentItem.vue';
   
+type Comment = Record<string, string>;
+
+const store = useStore();
+const selectModelOptions = ref<SelectProps['options']>([
+  {
+    value: 'gpt-3.5-turbo',
+    label: 'gpt-3.5-turbo',
+  },
+  {
+    value: 'gpt-3.5-plus',
+    label: 'gpt-3.5-plus',
+  },
+  {
+    value: 'gpt-4',
+    label: 'gpt-4',
+  },
+  {
+    value: 'gpt-4-all',
+    label: 'gpt-4-all',
+  },
+])
+
+const chatModel = ref<string>('gpt-3.5-turbo');
+const submitting = ref<boolean>(false);// 提交按钮是否可用
+const value = ref<string>('');// 评论内容
+const outMessages = ref<any>('');
+const connectDatabase = ref<Boolean>(false);// 链接数据库
+const connectLoading = ref<Boolean>(false);
+const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
   const comments = ref<Comment[]>([
-    {
-      author: 'OpenAI',// 注释作者的元素
-      avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
-      content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
-      datetime: new Date().toLocaleString(),// 时间
-    },  
-    {
-      author: '捉着',// 注释作者的元素
-      avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
-      content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
-      datetime: new Date().toLocaleString(),// 时间
-    },  
-  ]);// 评论列表
-  const submitting = ref<boolean>(false);// 提交按钮是否可用
-  const value = ref<string>('');// 评论内容
-  const outMessages = ref<any>('');
-  const connectDatabase = ref<Boolean>(false);// 链接数据库
-  const connectLoading = ref<Boolean>(false);
-  const AiavatarUrl = ref<String>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
-  
-  let finished = false;
-  let responseText = "";
-  let remainText = "";
-  const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
+  // {
+  //   author: 'OpenAI',// 注释作者的元素
+  //   avatar: AiavatarUrl.value,// 头像
+  //   content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
+  //   datetime: new Date().toLocaleString(),// 时间
+  // },  
+  // {
+  //   author: '捉着',// 注释作者的元素
+  //   avatar: AiavatarUrl.value,// 头像
+  //   content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
+  //   datetime: new Date().toLocaleString(),// 时间
+  // },  
+]);// 评论列表
 
-  const options: ChatOptions = {
-    type: 'OpenAISend',// 默认不连接数据库
-    messages: [ 
-      // {
-      //   role: "user",
-      //   content: "你觉得当人超越光速会发生什么？\n"
-      // }
-    ],
-    config: {
-      stream: true,
-      model: "gpt-3.5-turbo",
-      temperature: 0.5,
-      presence_penalty: 0,
-      frequency_penalty: 0,
-      top_p: 1
-    }
+let finished = false;
+let responseText = "";
+let remainText = "";
+const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
+
+const options: ChatOptions = {
+  type: 'OpenAISend',// 默认不连接数据库
+  messages: [ 
+    // {
+    //   role: "user",
+    //   content: "你觉得当人超越光速会发生什么？\n"
+    // }
+  ],
+  config: {
+    stream: true,
+    model: chatModel.value,
+    temperature: 0.5,
+    presence_penalty: 0,
+    frequency_penalty: 0,
+    top_p: 1
   }
+}
   
   function chat(options: ChatOptions, outMessages: any) {
     const messages = options.messages.map((v) => ({
@@ -237,7 +269,7 @@
       ...comments.value,
       {
         author: '作者署名',// 注释作者的元素
-        avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
+        avatar: AiavatarUrl.value,// 头像
         content: Prompt,// 言论
         datetime: new Date().toLocaleString(),// 时间
       }, 
@@ -260,19 +292,18 @@
       if(connectDatabase) {
         options.question = Prompt
       }
+      options.config.model = chatModel.value
       store.state.ai.socket.send(JSON.stringify(options));// 搜索
       comments.value = [
         ...comments.value,
         {
           author: 'OpenAI',// 注释作者的元素
-          avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
+          avatar: 'src/assets/static/ChatGPT.svg',// 头像
           content: '',// 言论
           datetime: new Date().toLocaleString(),// 时间
         },  
       ];
     }
-  
-  //  await chat(options, outMessages);//提问
   
     submitting.value = false;
   
@@ -373,8 +404,14 @@
   }
   
   .onecenter {
+    max-height: calc(100vh - 7.7vh);
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+    overflow-x: hidden;
     margin: 0 10px;
     .connectStatus {
+      flex: 1;
       display: flex;
       justify-content: end;
       margin: 10px 10px;
@@ -384,19 +421,23 @@
         font-weight: bold; /* 设置字体粗细 */
         color: #333; /* 设置字体颜色 */
       }
+      .selectModel {
+        font-size: 17px;
+      }
     }
   }
   
   .list {
+    flex: 5;
     width: 100%;
-    max-height: 75dvh;
+    max-height: 70dvh;
     min-height: 50dvh;
-    margin-top: 10px;
     overflow-y: auto;
     overflow-x: hidden;
     scroll-behavior: smooth; /* 平滑滚动效果 */
     .list-item {
       max-width: 100%;
+      padding: 6px 12px;
       display: flex;
       .mirror {
         .ant-comment-inner {
@@ -414,6 +455,7 @@
   }
   
   .inputContent {
+    flex: 3;
     display: flex;
     align-items: end;
     .inputBody {
@@ -422,6 +464,16 @@
     .subminButton {
       flex: 1;
       margin: 3px 10px;
+    }
+  }
+
+  /deep/ .ant-select-selector {
+    font-size: 17px;
+  }
+
+  .inputComment {
+    /deep/ .ant-comment-inner {
+      padding: 14px 0px;
     }
   }
 </style>
