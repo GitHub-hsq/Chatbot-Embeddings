@@ -467,12 +467,12 @@ const options: ChatOptions = {
     }
   }
 
-  /deep/ .ant-select-selector {
+  :deep( .ant-select-selector ) {
     font-size: 17px;
   }
 
   .inputComment {
-    /deep/ .ant-comment-inner {
+    :deep( .ant-comment-inner ) {
       padding: 14px 0px;
     }
   }

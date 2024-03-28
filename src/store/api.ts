@@ -2,11 +2,8 @@ import axios from "axios";
 
 const apiURL = import.meta.env.VITE_REACT_APP_API_URL;
 
-// export function login(data) {
-//    return axios.post(`${apiURL}/user/account/token/`,data)
-// }
 export function login(data) {
-   return axios.post(`/testProxy/user/account/token/`,data)
+   return axios.post(`${apiURL}/user/account/token/`,data)
 }
 
 export function register(data) {
