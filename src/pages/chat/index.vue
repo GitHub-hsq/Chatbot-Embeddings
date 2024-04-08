@@ -334,7 +334,9 @@ const options: ChatOptions = {
     connectLoading.value = false
   };
 
-  const socketUrl = `ws://localhost:3000/websocket/${store.state.user.token}`;
+  const baseUrl = import.meta.env.VITE_REACT_APP_WEBSOCKET_URL;
+  console.log("websockte的API是:", baseUrl)
+  const socketUrl = `${baseUrl}/${store.state.user.token}`;
   let socket = new WebSocket(socketUrl); // 初始化为null，表示未连接
 
   socket.onopen = () => {

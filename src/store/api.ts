@@ -1,6 +1,7 @@
 import axios from "axios";
 
 const apiURL = import.meta.env.VITE_REACT_APP_API_URL;
+console.log("前缀是:", apiURL)
 
 export function login(data) {
    return axios.post(`${apiURL}/user/account/token/`,data)

@@ -8,41 +8,23 @@ import {
   ElementPlusResolver 
 } from 'unplugin-vue-components/resolvers'
 
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [
-    Components({ 
-      resolvers: [
-        AntDesignVueResolver({
-          importStyle: false, //禁止将组件的 CSS 样式作为 JavaScript 对象导入
-        }),
-        ElementPlusResolver()
-      ],
-    }),
-    VueRouter(),//自动配置路由
-    vue()
-  ],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@assets': path.resolve(__dirname, './src/assets'),
-    }
+import viteBaseConfig from './vite.base.config'
+import viteDevConfig from './vite.dev.config'
+import viteProdConfig from './vite.prod.config'
+
+// 策略模式
+const envResolver = {
+  "build": () => {
+    console.log("生产环境执行。。。")
+    return Object.assign({}, viteBaseConfig, viteProdConfig)
   },
-  css: {
-    preprocessorOptions: {
-      less: {
-        javascriptEnabled: true,
-      },
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        // 设置图片输出文件名格式
-        assetFileNames: "[hash].[name].[ext]"
-      },
-    },
-    assetsInlineLimit: 4096, // 小于4kb压缩成base64
-    assetsDir: "static", // 输出的静态资源文件名设置
+  "serve": () => {
+    console.log("开发环境执行。。。")
+    return Object.assign({}, viteBaseConfig, viteDevConfig)
   }
+}
+
+export default defineConfig(({ command }) => {
+  console.log("执行的是:", command)
+  return envResolver[command]();
 })
