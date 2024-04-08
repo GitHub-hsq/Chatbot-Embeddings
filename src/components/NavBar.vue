@@ -2,20 +2,20 @@
     <div style="width: 100vw; height: 7.7vh;">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container">
-                <router-link class="navbar-brand" to="/">King of Bots</router-link>
+                <router-link class="navbar-brand" to="/">哈士奇 AI</router-link>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/chat', 'nav-link': router_name !== '/chat'}" aria-current="page" to="/chat">劳动小哈</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/chat', 'nav-link': router.path !== '/chat'}" aria-current="page" to="/chat">劳动小哈</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/uploadFile', 'nav-link': router_name !== '/uploadFile'}" to="/uploadFile">数据上传</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/uploadFile', 'nav-link': router.path !== '/uploadFile'}" to="/uploadFile">数据上传</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router_name === '/dataManagement', 'nav-link': router_name !== '/dataManagement'}" to="/dataManagement">排行榜</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/dataManagement', 'nav-link': router.path !== '/dataManagement'}" to="/dataManagement">排行榜</router-link>
                         </li>
                     </ul>
                     {{ userStore.state.user.is_login }}
@@ -55,8 +55,6 @@ import { useStore } from 'vuex';
 
 const router = useRoute();
 const userStore = useStore();
-
-let router_name = computed(() => router.name)
 
 const logout = () => {
     userStore.dispatch("user/logout")

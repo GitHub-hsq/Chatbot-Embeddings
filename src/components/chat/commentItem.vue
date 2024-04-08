@@ -26,7 +26,7 @@
         <!-- 头像部分 -->
         <div slot="openAIavatar" class="openAIavatar">
             <span class="ant-avatar ant-avatar-circle ant-avatar-image css-dev-only-do-not-override-1hsjdkk">
-                <img style="transform: translateX(1px);" src="../../assets/static/ChatGPT.svg" alt="加载失败！"/>
+                <img style="width: 30.4px; height: 30.4px; transform: translateX(1px);" src="../../assets/static/ChatGPT.svg" alt="加载失败！"/>
             </span>
         </div>
         <!-- 内容部分 -->

@@ -1,16 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router/auto'
+import store from '@/store'
+
 
 const router = createRouter({
     history: createWebHistory(),
-    // the routes property is handled by the plugin
 })
 
 
 router.beforeEach((to, from, next) => {
-    // to and from are both route objects. must call `next`.
-    if(1!==1) {
-
-    }else {
+    if(to.name !== '/' && to.name !== '/user/account/register' && to.name !== '/user/account/login') {
+        // 需要鉴权
+        if(localStorage.getItem("jwt_token")) {
+            next()
+        } else {
+            store.dispatch("user/logout")
+            next('/user/account/login') // 重定向到登录页面
+        }
+    } else {
         next()// 放行
     }
 })

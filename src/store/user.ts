@@ -1,3 +1,4 @@
+import router from "@/router"
 import { login, register, getinfo } from "./api"
 
 export default {
@@ -81,6 +82,7 @@ export default {
     logout(context) {
       context.commit("logout")
       localStorage.removeItem("jwt_token")
+      router.push('/')
     }
   },
   // 用于将state中的数据进行加工

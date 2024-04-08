@@ -9,7 +9,7 @@ const store = useStore();
 
 (()=> {
     const jwt_token = localStorage.getItem("jwt_token");
-    if(jwt_token) {
+    if(jwt_token) {// 已经存在token并且没有过期就自动登录
         store.commit("user/updateToken", jwt_token)
         store.dispatch("user/getinfo", {
             success(rse) {
@@ -19,6 +19,9 @@ const store = useStore();
                 
             }
         })
+    } else {
+      // 判断当前页是不是首页，如果不是则跳转到登录页
+      
     }
 })()
 

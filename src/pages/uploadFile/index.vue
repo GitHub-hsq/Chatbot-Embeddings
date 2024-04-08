@@ -1,5 +1,5 @@
 <template>
-    <div class="center" style="margin-top: 1%;">
+    <div class="center" style="margin-top: 1%; max-height: calc(100vh - 7.7vh);">
         <a-card class="upload_center">
             <div class="display_column">
                 <a-upload-dragger
