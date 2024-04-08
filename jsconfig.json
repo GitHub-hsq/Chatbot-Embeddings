@@ -2,22 +2,22 @@
     "compilerOptions": {
         "baseUrl": ".",
         "paths": {
-            "~assets/*": [
+            "@assets/*": [
                 "src/assets/*"
             ],
-            "~components/*": [
+            "@components/*": [
                 "src/components/*"
             ],
-            "~/*": [
+            "@/*": [
                 "src/*"
             ],
-            "~pages/*": [
+            "@pages/*": [
                 "src/pages/*"
             ],
-            "~store/*": [
+            "@store/*": [
                 "src/store/*"
             ],
-            "~utils/*": [
+            "@utils/*": [
                 "src/utils/*"
             ]
         }

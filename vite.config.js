@@ -11,7 +11,7 @@ import {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    Components({
+    Components({ 
       resolvers: [
         AntDesignVueResolver({
           importStyle: false, //禁止将组件的 CSS 样式作为 JavaScript 对象导入
@@ -24,7 +24,8 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src')
+      '@': path.resolve(__dirname, './src'),
+      '@assets': path.resolve(__dirname, './src/assets'),
     }
   },
   css: {
@@ -34,4 +35,14 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // 设置图片输出文件名格式
+        assetFileNames: "[hash].[name].[ext]"
+      },
+    },
+    assetsInlineLimit: 4096, // 小于4kb压缩成base64
+    assetsDir: "static", // 输出的静态资源文件名设置
+  }
 })

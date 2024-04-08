@@ -1,5 +1,5 @@
 <template>
-    <div style="background-image: url('../assets/images/preview.jpg'); width: 100vw; height: 7.7vh;">
+    <div style="width: 100vw; height: 7.7vh;">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container">
                 <router-link class="navbar-brand" to="/">King of Bots</router-link>

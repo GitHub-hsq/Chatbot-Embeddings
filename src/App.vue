@@ -2,7 +2,8 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap';
 import NavBar from './components/NavBar.vue';
-import { useStore } from "vuex"
+import { useStore } from "vuex";
+
 
 const store = useStore();
 
