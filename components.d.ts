@@ -28,7 +28,6 @@ declare module 'vue' {
     AUploadDragger: typeof import('ant-design-vue/es')['UploadDragger']
     CommentItem: typeof import('./src/components/chat/commentItem.vue')['default']
     ElLink: typeof import('element-plus/es')['ElLink']
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     LogIn: typeof import('./src/components/LogIn.vue')['default']
     NavBar: typeof import('./src/components/NavBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

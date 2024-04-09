@@ -4,10 +4,11 @@
             <div class="display_column">
                 <a-upload-dragger
                 v-model:fileList="fileList"
-                accept=".doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept=".md,.txt,.pdf,.doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 name="file"
                 :multiple="true"
-                action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                :progress="progress"
+                :action="apiURL + '/uploadfile'"
                 @change="handleChange"
                 @drop="handleDrop"
                 style="width: 80%;"
@@ -17,9 +18,14 @@
                         <inbox-outlined></inbox-outlined>
                     </p>
                     <p class="ant-upload-text">点击或者拖拽上传</p>
-                    <p class="ant-upload-hint">
-                    支持批量上传，可上传TXT文件或者word文档
-                    </p>
+                    <p class="ant-upload-hint">支持批量上传，可上传TXT文件或者word文档</p>
+                    
+                    <template v-slot:iconRender="{ file }">
+                        <img v-if="file.type === 'text/plain'" src="@/assets/static/txtIcon.svg" style="width: 24px;" />
+                        <img v-else-if="file.type === 'application/msword'" src="@/assets/static/wordIcon.svg" style="width: 24px;" />
+                        <img v-else-if="file.type === 'application/pdf'" src="@/assets/static/WPSIcon.svg" style="width: 24px;" />
+                        <img v-else-if="getFileType(file) === 'application/md'" src="@/assets/static/markdownIcon.svg" style="width: 24px;" />
+                    </template>
                 </a-upload-dragger> 
             </div>
 
@@ -46,9 +52,41 @@ import type { UploadChangeParam, UploadProps } from 'ant-design-vue';
 import { sendTextEmbedding } from "../../store/api";
 import { useStore } from 'vuex';
 
+const apiURL = import.meta.env.VITE_REACT_APP_API_URL;
+
 const store = useStore();
 const fileList = ref([]);
 const sendText = ref<String>('');
+
+// 自定义进度条
+const progress: UploadProps['progress'] = {
+  strokeColor: {
+    '0%': '#108ee9',
+    '100%': '#87d068',
+  },
+  strokeWidth: 3,
+  format: percent => `${parseFloat(percent.toFixed(2))}%`,
+  class: 'test',
+};
+
+// 检查文件扩展名，并返回自定义的文件类型标识
+function getFileType(file) {
+  const fileName = file.name;
+  const extension = fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 2);
+  switch (extension.toLowerCase()) {
+    case 'md':
+      return 'application/md';
+    case 'txt':
+      return 'text/plain';
+    case 'pdf':
+      return 'application/pdf';
+    case 'doc':
+    case 'docx':
+      return 'application/msword';
+    default:
+      return file.type; // 如果无法识别，返回原始type属性
+  }
+}
 
 const beforeUpload: UploadProps['beforeUpload'] = file => {
   const isPNG = file.type === 'image/png';
@@ -58,20 +96,22 @@ const beforeUpload: UploadProps['beforeUpload'] = file => {
   return isPNG || Upload.LIST_IGNORE;
 };
 
+// 上传文件改变时的状态
 const handleChange = (info: UploadChangeParam) => {
     const status = info.file.status;
     if (status !== 'uploading') {
-        console.log(info.file, info.fileList);
+       // console.log(info.file, info.fileList);
     }
     if (status === 'done') {
-        message.success(`${info.file.name} file uploaded successfully.`);
+        message.success(`${info.file.name} 文件上传成功.`);
     } else if (status === 'error') {
-        message.error(`${info.file.name} file upload failed.`);
+        message.error(`${info.file.name} 文件上传失败.`);
     }
 };
 
+// 当文件被拖入上传区域时执行的回调功能
 function handleDrop(e: DragEvent) {
-    console.log(e);
+    console.log("拖拽进入的内容:", e);
 }
 
 const submitLoading = ref<Boolean>(false)
@@ -111,6 +151,17 @@ const sendMessage = () => {
     .display_column;
     background-color: #f9f9f9;
     width: 80vw;
+    :deep(.ant-upload-list) {
+        width: 60%;
+        .ant-upload-list-item-name {
+            display: flex;
+            align-items: center;
+        }
+    }
+    :deep(.ant-upload-text-icon) {
+        display: flex;
+        align-items: center;
+    }
 }
 
 </style>
