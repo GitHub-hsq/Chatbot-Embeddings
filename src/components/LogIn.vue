@@ -32,20 +32,17 @@
                     label="确认密码"
                     name="confirmedPassword"
                 >
-                    <a-input-password placeholder="请输入确认密码" v-model:value="formState.confirmedPassword" allow-clear />
+                    <a-input-password style="width: 92%;" placeholder="请输入确认密码" v-model:value="formState.confirmedPassword" allow-clear />
                 </a-form-item>
             
-                <a-form-item v-if="!isRegister" name="remember" >
+                <a-form-item v-if="!isRegister" name="remember">
                     <a-checkbox v-model:checked="formState.remember">记住我</a-checkbox>
                 </a-form-item>
             
-                <a-form-item>
-                    <div id="submit-button">
+                <div class="submit-button">
                         <a-button v-if="!isRegister" :loading="submitLoading" type="primary" html-type="submit" style="width: 100%;">登录</a-button>   
-                        <a-button v-else type="primary" :loading="submitLoading" html-type="submit" style="width: 100%;">注册</a-button>   
-                    </div>
-                    
-                </a-form-item>
+                        <a-button v-else type="primary" :loading="submitLoading" html-type="submit" style="width: 90%;">注册</a-button>   
+                </div>
             </a-form>
             <a-card-meta>
                 <template #description>
@@ -207,9 +204,11 @@ defineExpose({
     .form-center {
         display: flex;
         flex-direction: column;
-        #submit-button {
+        .submit-button {
             width: 100%;
             display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
         }
     }
     .card-meta-center {
@@ -223,6 +222,14 @@ defineExpose({
         }
     }
 
+}
+
+:deep(.ant-form-item-control-input-content) {
+    display: flex;
+    width: 100%;
+}
+:deep(.ant-form-row) {
+    width: 100%;
 }
 </style>
       
