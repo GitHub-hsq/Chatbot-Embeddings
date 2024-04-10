@@ -42,7 +42,7 @@
                 <a-form-item>
                     <div id="submit-button">
                         <a-button v-if="!isRegister" :loading="submitLoading" type="primary" html-type="submit" style="width: 100%;">登录</a-button>   
-                        <a-button v-else type="primary" html-type="submit" style="width: 100%;">注册</a-button>   
+                        <a-button v-else type="primary" :loading="submitLoading" html-type="submit" style="width: 100%;">注册</a-button>   
                     </div>
                     
                 </a-form-item>
@@ -70,7 +70,7 @@
 <script lang="ts" setup>
 import { nextTick, reactive, ref } from 'vue';
 import type { Rule } from 'ant-design-vue/es/form';
-import type { FormInstance } from 'ant-design-vue';
+import { message, type FormInstance } from 'ant-design-vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 
@@ -146,16 +146,17 @@ const onFinish = (values: any) => {
             success(res) {
                 userStore.dispatch("user/getinfo", {
                     success(rse) {
+                        message.success("登录成功")
                         router.push("/")
                     },
                     error(error) {
-                        console.log("获取用户信息失败进行对应的处理")
+                        message.error("获取用户信息失败",error.message)
                     }
                 })
                 
             },
             error(res) {
-                console.log("登录失败",res);
+                message.error(`登录失败：${res.data.reason}`)
                 submitLoading.value = false
             }
         })
@@ -163,11 +164,11 @@ const onFinish = (values: any) => {
         userStore.dispatch("user/register", {
             data: formState,
             success(res) {
-                console.log("注册成功！")
+                message.success("注册成功")
                 router.push("/user/account/login")
             },
             error(res) {
-                console.log("登录失败",res);
+                message.error("注册失败," + res.message)
                 submitLoading.value = false
             }
         })

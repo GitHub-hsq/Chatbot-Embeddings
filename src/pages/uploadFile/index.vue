@@ -9,6 +9,8 @@
                 :multiple="true"
                 :progress="progress"
                 :action="apiURL + '/uploadfile'"
+                :headers="headers"
+                :beforeUpload="beforeUpload"
                 @change="handleChange"
                 @drop="handleDrop"
                 style="width: 80%;"
@@ -45,7 +47,7 @@
 
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref,reactive } from 'vue';
 import { InboxOutlined } from '@ant-design/icons-vue';
 import { message, Upload } from 'ant-design-vue';
 import type { UploadChangeParam, UploadProps } from 'ant-design-vue';
@@ -88,24 +90,31 @@ function getFileType(file) {
   }
 }
 
-const beforeUpload: UploadProps['beforeUpload'] = file => {
-  const isPNG = file.type === 'image/png';
-  if (!isPNG) {
-    message.error(`${file.name} 不是可上传文件类型`);
-  }
-  return isPNG || Upload.LIST_IGNORE;
+let headers = reactive({Authorization:''});
+
+const beforeUpload = () => {
+    const { token } = store.state.user;
+    
+    if (!token) {
+        message.error("上传失败，权限不足");
+        return null; // 返回 null 表示没有 token
+    }
+
+    headers.Authorization = 'Bearer ' + store.state.user.token
+    return true;
 };
 
 // 上传文件改变时的状态
 const handleChange = (info: UploadChangeParam) => {
     const status = info.file.status;
-    if (status !== 'uploading') {
-       // console.log(info.file, info.fileList);
-    }
-    if (status === 'done') {
-        message.success(`${info.file.name} 文件上传成功.`);
-    } else if (status === 'error') {
-        message.error(`${info.file.name} 文件上传失败.`);
+    console.log("上传返回的信息是:", info.file)
+    if (status === "done") {// 上传结束
+        let outmessage = info.file.response.message;
+        if(info.file.response.status === 'success') {
+            message.success(`${info.file.name} 文件上传成功.`);
+        } else {
+            message.error(`${info.file.name} 文件上传失败. \n 失败原因:${outmessage}`);
+        }
     }
 };
 
@@ -127,11 +136,9 @@ const sendMessage = () => {
         message.success("文本上传成功")
         sendText.value = ''// 清空内容
         submitLoading.value = false
-        console.log("success：",res)
     }).catch((error)=>{
         message.error(`文本上传失败！${error.data.message}`)
         submitLoading.value = false
-        console.log("error：",error)
     })
 }
 
