@@ -26,6 +26,7 @@
                     <template v-slot:iconRender="{ file }">
                         <img v-if="file.type === 'text/plain'" src="@/assets/static/txtIcon.svg" style="width: 24px;" />
                         <img v-else-if="file.type === 'application/msword'" src="@/assets/static/wordIcon.svg" style="width: 24px;" />
+                        <img v-else-if="file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'" src="@/assets/static/wordIcon.svg" style="width: 24px;" />
                         <img v-else-if="file.type === 'application/pdf'" src="@/assets/static/WPSIcon.svg" style="width: 24px;" />
                         <img v-else-if="getFileType(file) === 'application/md'" src="@/assets/static/markdownIcon.svg" style="width: 24px;" />
                     </template>

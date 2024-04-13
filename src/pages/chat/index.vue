@@ -81,12 +81,12 @@ type Comment = Record<string, string>;
 const store = useStore();
 const selectModelOptions = ref<SelectProps['options']>([
   {
-    value: 'gpt-3.5-turbo',
-    label: 'gpt-3.5-turbo',
-  },
-  {
     value: 'gpt-3.5-plus',
     label: 'gpt-3.5-plus',
+  },
+  {
+    value: 'gpt-3.5-turbo',
+    label: 'gpt-3.5-turbo',
   },
   {
     value: 'gpt-4',
@@ -98,26 +98,25 @@ const selectModelOptions = ref<SelectProps['options']>([
   },
 ])
 
-const chatModel = ref<string>('gpt-3.5-turbo');
+const chatModel = ref<string>('gpt-3.5-plus');
 const submitting = ref<boolean>(false);// 提交按钮是否可用
 const value = ref<string>('');// 评论内容
-const outMessages = ref<any>('');
 const connectDatabase = ref<Boolean>(false);// 链接数据库
 const connectLoading = ref<Boolean>(false);
 const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
   const comments = ref<Comment[]>([
-  // {
-  //   author: 'OpenAI',// 注释作者的元素
-  //   avatar: AiavatarUrl.value,// 头像
-  //   content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
-  //   datetime: new Date().toLocaleString(),// 时间
-  // },  
-  // {
-  //   author: '捉着',// 注释作者的元素
-  //   avatar: AiavatarUrl.value,// 头像
-  //   content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
-  //   datetime: new Date().toLocaleString(),// 时间
-  // },  
+  {
+    author: 'OpenAI',// 注释作者的元素
+    avatar: AiavatarUrl.value,// 头像
+    content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
+    datetime: new Date().toLocaleString(),// 时间
+  },  
+  {
+    author: '您',// 注释作者的元素
+    avatar: AiavatarUrl.value,// 头像
+    content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
+    datetime: new Date().toLocaleString(),// 时间
+  },  
 ]);// 评论列表
 
 let finished = false;
@@ -127,12 +126,7 @@ const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
 
 const options: ChatOptions = {
   type: 'OpenAISend',// 默认不连接数据库
-  messages: [ 
-    // {
-    //   role: "user",
-    //   content: "你觉得当人超越光速会发生什么？\n"
-    // }
-  ],
+  messages: [],
   config: {
     stream: true,
     model: chatModel.value,
@@ -142,107 +136,6 @@ const options: ChatOptions = {
     top_p: 1
   }
 }
-  
-  function chat(options: ChatOptions, outMessages: any) {
-    const messages = options.messages.map((v) => ({
-      role: v.role,
-      content: v.content,
-    }));
-  
-    const requestPayload = {
-      messages,
-      stream: options.config.stream,
-      model: options.config.model,
-      temperature: options.config.temperature,
-      presence_penalty: options.config.presence_penalty,
-      frequency_penalty: options.config.frequency_penalty,
-      top_p: options.config.top_p,
-      // max_tokens: Math.max(modelConfig.max_tokens, 1024),
-      // Please do not ask me why not send max_tokens, no reason, this param is just shit, I dont want to explain anymore.
-    };
-  
-    const chatPayload = {
-      method: "POST",
-      body: JSON.stringify(requestPayload),
-      // signal: controller.signal,
-      headers: getHeaders(),
-    };
-  
-    fetchEventSource(chatPath, {
-      ...chatPayload,
-      async onopen(res:any) {
-        const contentType = res.headers.get("content-type");
-        if (contentType?.startsWith("text/plain")) {
-          responseText = await res.clone().text();
-          return finish();
-        }
-        if (
-          !res.ok ||
-          !res.headers
-            .get("content-type")
-            ?.startsWith(EventStreamContentType) ||
-          res.status !== 200
-        ) {
-          const responseTexts = [responseText];
-          let extraInfo = await res.clone().text();
-          try {
-            const resJson = await res.clone().json();
-            extraInfo = prettyObject(resJson);
-          } catch {}
-  
-          if (res.status === 401) {
-            responseTexts.push('Unauthorized');
-          }
-  
-          if (extraInfo) {
-            responseTexts.push(extraInfo);
-          }
-  
-          responseText = responseTexts.join("\n\n");
-  
-          return finish();
-        }
-        // 建立连接后先添加一个占位，后续再填写返回信息
-        comments.value = [
-          ...comments.value,
-          {
-            author: 'OpenAI',// 注释作者的元素
-            avatar: 'https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp',// 头像
-            content: '',// 言论
-            datetime: new Date().toLocaleString(),// 时间
-          },  
-        ];
-      },
-      onmessage(msg) {
-        if (msg.data === "[DONE]") {// 消息返回结束了，否则会出现bug
-          return 
-        }
-        const text = msg.data;
-        try {
-          const json = JSON.parse(text) as IChoices;
-          const delta = json.choices[0]?.delta?.content;
-          if (delta) {
-            remainText += delta;
-            comments.value[comments.value.length - 1].content += delta;
-            let container = document.querySelector('.list');
-            if(container) {
-              container.scrollTop = container.scrollHeight;
-            } 
-          }
-        } catch (e) {
-          console.error("[Request] parse error", text);
-        }
-      },
-      onclose() {
-        finish()
-      },
-      onerror(e:any) {
-        options.onError?.(e);
-        throw e;
-      },
-      openWhenHidden: true
-    });
-  }
   
   const finish = () => {
     options.messages.push({
@@ -268,7 +161,7 @@ const options: ChatOptions = {
     comments.value = [
       ...comments.value,
       {
-        author: '作者署名',// 注释作者的元素
+        author: '您',// 注释作者的元素
         avatar: AiavatarUrl.value,// 头像
         content: Prompt,// 言论
         datetime: new Date().toLocaleString(),// 时间
@@ -335,13 +228,11 @@ const options: ChatOptions = {
   };
 
   const baseUrl = import.meta.env.VITE_REACT_APP_WEBSOCKET_URL;
-  console.log("websockte的API是:", baseUrl)
   const socketUrl = `${baseUrl}/${store.state.user.token}`;
   let socket = new WebSocket(socketUrl); // 初始化为null，表示未连接
 
   socket.onopen = () => {
     store.commit("ai/updateSocket", socket);
-    console.log("连接websocket成功", socket);
   };
 
   socket.onerror = (error) => {
@@ -373,7 +264,6 @@ const options: ChatOptions = {
 
   socket.onclose = () => {
     connectDatabase.value =false
-    console.log("WebSocket链接关闭了", store.state.ai.socket)
   }
   
   // 创建一个计算属性来根据内容长度调整宽度
