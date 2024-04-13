@@ -6,13 +6,16 @@
         <el-button color="#000" round size="large" plain>使用文档</el-button>
       </div>
       <div class="content-text">
+        <!-- <div class="loading">
+          <div v-for="index in 36" :key="index" class="dot"></div>
+        </div> -->
+        <!-- <div class="right-ccontent">
+          <img style="width: 14vw;" src="@/assets/static/ChatGPT.svg">
+        </div> -->
         <h1 id="animatedText" class="centerText">{{animatedTexts}}</h1>
         <h3 style="color: #fff;">旨在构建更加快速、专业、简洁的知识库</h3>
       </div>
     </div>
-    <!-- <div class="right-ccontent">
-      <img style="width: 18vw;" src="@/assets/static/ChatGPT.svg">
-    </div> -->
 
     <!-- 配置背景 -->
     <div class="mdn-copying">
@@ -32,46 +35,6 @@
         <div class="node" v-for="(char,index) in circularTexts[4].split('')" :key="index" :data-text="char">{{ char }}</div>
       </div>
     </div>
-
-
-    <!-- <div class="loading">
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-    </div> -->
   </div>
 </template>
 
@@ -134,6 +97,7 @@ const gouse = () => {
 }
 
 .index-content {
+  z-index: 999;
   user-select: none;
   display: flex;
   justify-content: space-between;
@@ -186,6 +150,7 @@ const gouse = () => {
 @circleDeg: 1deg;
 
 .mdn-copying {
+  z-index: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -399,7 +364,7 @@ const gouse = () => {
 
       &::before {
         top: -100%;
-        background: #5ff45a;
+        background: #626aef;
        // box-shadow: 0 0 calc(@ballSize/2) 0.5px #6eff69;
 
         animation: rotate-black @duration infinite;
