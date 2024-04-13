@@ -20,7 +20,8 @@
                         <inbox-outlined></inbox-outlined>
                     </p>
                     <p class="ant-upload-text">点击或者拖拽上传</p>
-                    <p class="ant-upload-hint">支持批量上传，可上传TXT文件或者word文档</p>
+                    <p class="ant-upload-hint" style="margin-bottom: 5px;">支持批量上传，可上传TXT、Word、PDF、Markdown等文档</p>
+                    <p class="ant-upload-hint" >暂不支持图片上传，请删除文档里的图片内容</p>
                     
                     <template v-slot:iconRender="{ file }">
                         <img v-if="file.type === 'text/plain'" src="@/assets/static/txtIcon.svg" style="width: 24px;" />
@@ -127,6 +128,10 @@ const submitLoading = ref<Boolean>(false)
 
 // 手动上传数据
 const sendMessage = () => {
+    if(!sendText.value.length) {
+        message.info("请输入需要生成Embedding的内容")
+        return;
+    }
     submitLoading.value = true
     sendTextEmbedding({input:sendText.value, model: "text-embedding-3-small"},  {
         headers: {
