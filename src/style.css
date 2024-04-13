@@ -82,8 +82,6 @@ body {
   display: flex;
   min-width: 320px;
   min-height: 100vh;
-  /* background-image: url('./assets/images/taikongdianti.jpg');
-  background-size: cover; */
   overflow-x: hidden;
 }
 
