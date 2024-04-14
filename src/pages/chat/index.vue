@@ -105,18 +105,18 @@ const connectDatabase = ref<Boolean>(false);// 链接数据库
 const connectLoading = ref<Boolean>(false);
 const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
   const comments = ref<Comment[]>([
-  {
-    author: 'OpenAI',// 注释作者的元素
-    avatar: AiavatarUrl.value,// 头像
-    content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
-    datetime: new Date().toLocaleString(),// 时间
-  },  
-  {
-    author: '您',// 注释作者的元素
-    avatar: AiavatarUrl.value,// 头像
-    content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
-    datetime: new Date().toLocaleString(),// 时间
-  },  
+  // {
+  //   author: 'OpenAI',// 注释作者的元素
+  //   avatar: AiavatarUrl.value,// 头像
+  //   content: '在人工智能领域，LLM 可能指 Language Model Fine-tuning，即对语言模型进行微调。在机器学习中，Fine-tuning 是指利用预训练的模型在特定任务上进一步训练以提高性能。LLM 在自然语言处理和其他人工智能应用中被广泛使用，通过微调预训练的语言模型来适应特定的任务或数据集，以提高模型在特定任务上的表现。这种技术已经在许多领域取得了显著的成功，特别是在文本生成、对话系统和情感分析等任务中。',// 言论
+  //   datetime: new Date().toLocaleString(),// 时间
+  // },  
+  // {
+  //   author: '您',// 注释作者的元素
+  //   avatar: AiavatarUrl.value,// 头像
+  //   content: '作者是无敌大帅比，LLM-based Agent 指的是基于 Large Language Model（大型语言模型）的代理（Agent）。这种代理系统利用强大的预训练语言模型（如 GPT 系列、BERT 等）作为其核心，以执行特定任务或与用户进行交互。这些代理系统通常具有自然语言处理能力，能够理解和生成自然语言文本。',// 言论
+  //   datetime: new Date().toLocaleString(),// 时间
+  // },  
 ]);// 评论列表
 
 let finished = false;
@@ -277,10 +277,6 @@ const options: ChatOptions = {
       }
       return '70%'; // 超过 55 个字符时，宽度为 70%
   });
-
-  const handleInput = (text) => {
-
-  }
 
   onUnmounted(() => {
     socket.close()

@@ -15,7 +15,7 @@
                         <router-link :class="{ 'nav-link active': router.path === '/uploadFile', 'nav-link': router.path !== '/uploadFile'}" to="/uploadFile">数据上传</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router.path === '/dataManagement', 'nav-link': router.path !== '/dataManagement'}" to="/dataManagement">待开发</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/document', 'nav-link': router.path !== '/document'}" to="/document">文档</router-link>
                         </li>
                     </ul>
                     <ul class="navbar-nav" v-if="userStore.state.user.is_login">

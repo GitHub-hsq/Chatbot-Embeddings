@@ -3,7 +3,7 @@
     <div class="center">
       <div class="footer">
         <el-button color="#626aef" round size="large" @click="gouse">快速开始</el-button>
-        <el-button color="#000" round size="large" plain>使用文档</el-button>
+        <el-button color="#000" round size="large" plain @click="goDocument">使用文档</el-button>
       </div>
       <div class="content-text">
         <!-- <div class="loading">
@@ -85,6 +85,9 @@ const gouse = () => {
     }
 }
 
+const goDocument = () => {
+  router.push('/document')
+}
 </script>
 
 <style lang="less" scoped>
