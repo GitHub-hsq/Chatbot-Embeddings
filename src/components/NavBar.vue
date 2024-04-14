@@ -18,18 +18,15 @@
                         <router-link :class="{ 'nav-link active': router.path === '/document', 'nav-link': router.path !== '/document'}" to="/document">文档</router-link>
                         </li>
                     </ul>
-                    <ul class="navbar-nav" v-if="userStore.state.user.is_login">
+                    <ul class="navbar-nav" v-if="store.state.user.is_login">
                         <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {{userStore.state.user.username}}
+                        <a class="nav-link dropdown-toggle"  @mouseover="handleMouseOver" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{store.state.user.username}}
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <!-- <li>
-                                <router-link class="dropdown-item" to="/user/bot">我的bot</router-link>
-                            </li> -->
-                            <li><a class="dropdown-item" href="#">个人信息</a></li>
+                        <!-- <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><router-link to="/user/account/info" class="dropdown-item">个人信息</router-link></li>
                             <li><a class="dropdown-item" style="user-select: none;" @click="logout">退出登录</a></li>
-                        </ul>
+                        </ul> -->
                         </li>
                     </ul>
                     <ul class="navbar-nav" v-else>
@@ -42,24 +39,67 @@
                 </div>
             </div>
         </nav>
-
     </div>
-    
+    <el-affix v-if="isShowUserInfo" @mouseleave="handleMouseLeave" id="userinfo-body" class="userinfo-affix">
+        <a-card hoverable style="width: 17vw;">
+            <template #cover>
+                <img
+                alt="example"
+                src="https://gw.alipayobjects.com/zos/rmsportal/JiqGstEfoWAOHiTxclqi.png"
+                />
+            </template>
+            <!-- 下面这是操作列表 -->
+            <template #actions>
+                <setting-outlined key="setting" />
+                <edit-outlined key="edit" @click="gotoUserInfo"/>
+                <ellipsis-outlined key="ellipsis" @click="logout"/>
+            </template>
+            <a-card-meta :title="store.state.user.username" description="人生若只如初见，何事秋风悲画扇.">
+            </a-card-meta>
+        </a-card>
+    </el-affix>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
+import { SettingOutlined, EditOutlined, EllipsisOutlined } from '@ant-design/icons-vue';
 
-const router = useRoute();
-const userStore = useStore();
+const router = useRouter();
+const store = useStore();
+
+const isShowUserInfo = ref<boolean>(false)
+
+const gotoUserInfo = () => {
+    handleMouseLeave()
+    router.push("/user/account/info")
+}
 
 const logout = () => {
-    userStore.dispatch("user/logout")
+    handleMouseLeave()
+    store.dispatch("user/logout")
+}
+
+const handleMouseOver = () => {
+    isShowUserInfo.value = true;
+}
+const handleMouseLeave = () => {
+    isShowUserInfo.value = false;
 }
 </script>
 
 <style scoped>
 
+.userinfo-affix {
+    z-index: 999;
+    position: fixed;
+    right: 23px;
+    top: 2.5vh;
+    padding-top: 3.5vh;
+    :deep(.ant-card-body) {
+        padding: 24px 10px;
+        border-radius: 0%;
+    }
+}
 </style>

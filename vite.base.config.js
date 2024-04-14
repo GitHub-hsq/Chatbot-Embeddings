@@ -44,5 +44,5 @@ export default defineConfig({
     },
     assetsInlineLimit: 4096, // 小于4kb压缩成base64
     assetsDir: "static", // 输出的静态资源文件名设置
-  }
+  },
 })
