@@ -144,7 +144,7 @@ const onFinish = (values: any) => {
                 userStore.dispatch("user/getinfo", {
                     success(rse) {
                         message.success("登录成功")
-                        router.push("/")
+                        router.push("/chat")
                     },
                     error(error) {
                         message.error("获取用户信息失败",error.message)

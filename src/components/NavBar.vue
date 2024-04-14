@@ -41,6 +41,7 @@
         </nav>
     </div>
     <el-affix v-if="isShowUserInfo" @mouseleave="handleMouseLeave" id="userinfo-body" class="userinfo-affix">
+    <!-- <el-affix v-if="isShowUserInfo" id="userinfo-body" class="userinfo-affix"> -->
         <a-card hoverable style="width: 17vw;">
             <template #cover>
                 <img
@@ -52,7 +53,10 @@
             <template #actions>
                 <setting-outlined key="setting" />
                 <edit-outlined key="edit" @click="gotoUserInfo"/>
-                <ellipsis-outlined key="ellipsis" @click="logout"/>
+                <div style="width: 100%;" @mouseover="hoverin" @mouseleave="hoverout" @click="logout">
+                    <img v-if="isShowHoverLogout" style="width: 14px;" src="@/assets/static/logoutin.svg">
+                    <img v-else style="width: 14px;" src="@/assets/static/logout.svg">
+                </div>
             </template>
             <a-card-meta :title="store.state.user.username" description="人生若只如初见，何事秋风悲画扇.">
             </a-card-meta>
@@ -64,12 +68,13 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
-import { SettingOutlined, EditOutlined, EllipsisOutlined } from '@ant-design/icons-vue';
+import { SettingOutlined, EditOutlined } from '@ant-design/icons-vue';
 
 const router = useRouter();
 const store = useStore();
 
 const isShowUserInfo = ref<boolean>(false)
+const isShowHoverLogout = ref<boolean>(false)
 
 const gotoUserInfo = () => {
     handleMouseLeave()
@@ -86,6 +91,13 @@ const handleMouseOver = () => {
 }
 const handleMouseLeave = () => {
     isShowUserInfo.value = false;
+    hoverout();
+}
+const hoverin = () => {
+    isShowHoverLogout.value = true;
+}
+const hoverout = () => {
+    isShowHoverLogout.value = false;
 }
 </script>
 
