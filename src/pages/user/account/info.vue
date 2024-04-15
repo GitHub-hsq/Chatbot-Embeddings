@@ -24,6 +24,8 @@
                     :rules="rules"
                     label-width="auto"
                     class="demo-ruleForm"
+                    v-loading="isSubmitLoading"
+                    element-loading-text="正在拼命加载中..."
                 >
 
                     <el-form-item label="用户名" prop="username">
@@ -43,9 +45,7 @@
                     </el-form-item>
 
                     <el-form-item>
-                        <el-button :loading="isSubmitLoading" style="width: 20%;" size="large" @click="submitForm(ruleFormRef)"
-                            >提交</el-button
-                        >
+                        <el-button :loading="isSubmitLoading" style="width: 20%;" size="large" @click="submitForm(ruleFormRef)">提交</el-button>
                         <el-button style="width: 20%;" size="large" @click="cancel(ruleFormRef)">取消</el-button>
                     </el-form-item>
 
@@ -115,17 +115,29 @@ const submitForm = (formEl: FormInstance | undefined) => {
   isSubmitLoading.value = true
   formEl.validate((valid) => {
     if (valid) {
-      setTimeout(() => {
-        message.success('提交成功')
-        formEl.resetFields()
-        isSubmitLoading.value = false
-        extension.value = false;
-        isEditSubmit()
-        console.log('submit!')
-      }, 300)
+        store.dispatch('user/editUserInfo',{
+            data: Object.assign({},ruleForm),
+            success(rse) {
+                formEl.resetFields()
+                isSubmitLoading.value = false
+                extension.value = false;
+                isEditSubmit()
+                message.success(rse.message)
+                store.dispatch('user/getinfo', {
+                    success(rse) {
+                    },
+                    error(error) {
+                        message.error("获取更新后的用户信息失败",error.data.message)    
+                    }
+                })
+            },
+            error(error) {
+                message.success('修改失败', error.message)
+            }
+        })
     } else {
         isSubmitLoading.value = false
-      console.log('error submit!')
+      console.log('数据校验失败!')
       return false
     }
   })

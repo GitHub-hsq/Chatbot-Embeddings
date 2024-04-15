@@ -1,5 +1,6 @@
 import router from "@/router"
-import { login, register, getinfo } from "./api"
+import { login, register, getinfo, editUserInfo } from "./api"
+import { da } from "element-plus/es/locale"
 
 export default {
   namespaced: true,
@@ -19,6 +20,7 @@ export default {
       state.id = user.id
       state.photo = user.photo
       state.is_login = user.is_login
+      state.signature = user.signature
     },
     updateToken(state, token) {
       state.token = token
@@ -28,7 +30,8 @@ export default {
       state.username = ''
       state.photo = ''
       state.token = ''
-      state.is_login = false
+      state.is_login = false,
+      state.signature = ''
     }
   },
   actions: {
@@ -71,6 +74,19 @@ export default {
         const response = await getinfo({headers: {Authorization: "Bearer " + context.state.token}})
         if(response.data.message === "success") {
           context.commit("updateUser", {...response.data, is_login: true });
+          data.success(response.data)
+        }else {
+          data.error(response.data)
+        }
+
+      } catch (error) {
+        data.error(error.data)
+      }
+    },
+    async editUserInfo(context, data) {
+      try {
+        const response = await editUserInfo(data.data, {headers: {Authorization: "Bearer " + context.state.token}})
+        if(response.data.status === "success") {
           data.success(response.data)
         }else {
           data.error(response.data)

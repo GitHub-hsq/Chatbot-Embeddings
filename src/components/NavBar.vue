@@ -58,7 +58,7 @@
                     <img v-else style="width: 14px;" src="@/assets/static/logout.svg">
                 </div>
             </template>
-            <a-card-meta :title="store.state.user.username" description="人生若只如初见，何事秋风悲画扇.">
+            <a-card-meta :title="store.state.user.username" :description="store.state.user.signature? store.state.user.signature : '他/她太懒了，什么也没有写 .'">
             </a-card-meta>
         </a-card>
     </el-affix>
