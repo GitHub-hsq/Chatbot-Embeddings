@@ -8,7 +8,7 @@ export default {
     id: "",
     username: "",
     photo: "",
-    describe: "他/她太懒了，什么也没有写 .",
+    signature: "",
     token: "",
     is_login: false
   },

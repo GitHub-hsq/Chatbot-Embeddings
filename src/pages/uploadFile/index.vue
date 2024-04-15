@@ -42,7 +42,7 @@
                 placeholder="请输入"
                 :auto-size="{ minRows: 4, maxRows: 9 }"
                 />
-                <a-button @click="sendMessage"  type="primary" size="large" :loading="submitLoading" style="margin-top: 20px; width: 25%;">生成Embedding</a-button>
+                <el-button color="#626aef" @click="sendMessage"  type="primary" size="large" :loading="submitLoading" style=" font-size: 16px; margin-top: 20px; width: 25%;">生成Embedding</el-button>
             </div>
         </a-card>
     </div>

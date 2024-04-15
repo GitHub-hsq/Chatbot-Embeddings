@@ -14,7 +14,7 @@
                 <a-card :bordered="false" class="card-center">
                     <a-card-meta style="width: 100%;">
                         <template #description>
-                            <a-textarea ref="textareaRef" v-bind:value="content" style="padding: 0;" :bordered="false" autoSize></a-textarea>
+                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9;  padding: 0;" :bordered="false" autoSize></a-textarea>
                         </template>
                     </a-card-meta>
                 </a-card>
@@ -149,7 +149,9 @@ const OpenAItextareaWidth = computed(() => {
                 padding: -10px;
                 width: 100%;
                 /* background-color: rgb(148, 252, 200); */
-                background-color: aquamarine;
+                // background-color: aquamarine;
+                background-color: #626aef;
+
             }
         }
     }

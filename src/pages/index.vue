@@ -95,10 +95,6 @@ const goDocument = () => {
   display: flex;
 }
 
-.test{
-  background-color: #2e57f9;
-}
-
 .index-content {
   z-index: 999;
   user-select: none;

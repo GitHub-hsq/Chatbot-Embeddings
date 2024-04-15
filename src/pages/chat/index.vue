@@ -55,9 +55,9 @@
         <template #content>
           <div class="inputContent">
             <a-textarea v-model:value="value" placeholder="请输入" @keydown="handleKeyDown" :auto-size="{ minRows: 3, maxRows: 5 }" class="inputBody" />
-            <a-button class="subminButton" html-type="submit" :loading="submitting" type="primary" @click="handleSubmit">
+            <el-button color="#626aef" class="subminButton" html-type="submit" :loading="submitting" type="primary" @click="handleSubmit">
               提交
-            </a-button>
+            </el-button>
           </div>
         </template>
       </a-comment>
@@ -357,6 +357,12 @@ const options: ChatOptions = {
 
   :deep( .ant-select-selector ) {
     font-size: 17px;
+  }
+  :deep(.ant-switch.ant-switch-checked) {
+    background: #626aef;
+  }
+  :deep(.ant-switch.ant-switch-checked):hover:not(.ant-switch-disabled)  {
+    background: #626aef;
   }
 
   .inputComment {
