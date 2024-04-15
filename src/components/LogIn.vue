@@ -1,12 +1,12 @@
 <template>
 <div class="boss">
     <div class="main">
-        <div class="aside">
+        <div :class="{'login-loading': loginclickextension, 'aside': !loginclickextension}">
             <div class="loading">
                 <div v-for="index in 36" :key="index" class="dot"></div>
             </div>
         </div>
-        <div class="aside-right">
+        <div :class="{'aside-right': !loginclick && !registerclick,'login': loginclick, 'register': registerclick}">
             <div class="login-title">
                 <div class="login-title-icon" @click="gohome">
                     <img style="width: 35px; margin-right: 2px;" src="@/assets/static/ChatGPT.svg" alt="商标">
@@ -123,6 +123,10 @@ const userStore = useStore();
 const router = useRouter();
 const formRef = ref<FormInstance>();
 
+const loginclick = ref<boolean>(false)
+const registerclick = ref<boolean>(false)
+const loginclickextension = ref<boolean>(false)
+
 const gohome = () => {
     router.push('/')
 }
@@ -170,6 +174,10 @@ const resetForm = () => {
 const onFinish = (values: any) => {
     submitLoading.value = true;
     if(!props.isRegister) { 
+        loginclick.value = true;
+        nextTick(() => {
+            loginclickextension.value = true
+        })
         userStore.dispatch("user/login", {
             data: formState,
             success(res) {
@@ -185,11 +193,17 @@ const onFinish = (values: any) => {
                 
             },
             error(res) {
+                loginclick.value = false;
+                loginclickextension.value = false
                 message.error(`登录失败：${res.data.reason}`)
                 submitLoading.value = false
             }
         })
     }else {
+        registerclick.value = true;
+        nextTick(() => {
+            loginclickextension.value = true
+        })
         userStore.dispatch("user/register", {
             data: formState,
             success(res) {
@@ -197,6 +211,8 @@ const onFinish = (values: any) => {
                 router.push("/user/account/login")
             },
             error(res) {
+                registerclick.value = false;
+                loginclickextension.value = false
                 message.error("注册失败," + res.message)
                 submitLoading.value = false
             }
@@ -243,7 +259,32 @@ defineExpose({
         align-items: center;
         height: 100%;
         background-color: #000;
+        width: 75%;
     }
+    .login-loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        background-color: #000;
+        width: 100vw;
+        transition: width 0.2s ease;
+        
+        :deep(.dot)::before{
+            animation: rotate-black 1s infinite;
+
+        }
+        :deep(.dot)::after {
+            animation: rotate-white 1s infinite;
+        }
+    }
+}
+
+.login {
+    display: none;
+}
+.register {
+    display: none;
 }
 .aside-right {
     flex: 9;
@@ -324,7 +365,10 @@ defineExpose({
     flex-direction: column;
     justify-content: space-between;
 }
-
+:deep(.ant-checkbox-checked .ant-checkbox-inner) {
+    background-color: #626aef;
+    border-color: #626aef;
+}
 
 @ballSize: 1vw; /*小球的尺寸 */
 @containerSize: 20vw; /*容器的尺寸*/
