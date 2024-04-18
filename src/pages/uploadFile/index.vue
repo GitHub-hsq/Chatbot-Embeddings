@@ -109,7 +109,6 @@ const beforeUpload = () => {
 // 上传文件改变时的状态
 const handleChange = (info: UploadChangeParam) => {
     const status = info.file.status;
-    console.log("上传返回的信息是:", info.file)
     if (status === "done") {// 上传结束
         let outmessage = info.file.response.message;
         if(info.file.response.status === 'success') {
