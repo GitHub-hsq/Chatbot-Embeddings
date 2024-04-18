@@ -11,9 +11,7 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    AutoImport({
-      resolvers: [ElementPlusResolver()]
-    }),
+
     Components({ 
       resolvers: [
         AntDesignVueResolver({

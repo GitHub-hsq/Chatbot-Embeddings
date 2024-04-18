@@ -93,12 +93,16 @@ const openAIavatarUrl = ref<String>('https://p1-arco.byteimg.com/tos-cn-i-uwbnli
 
 // 创建一个计算属性来根据内容长度调整宽度
 const textareaWidth = computed(() => {
-    const baseWidth = (props.authorName.length + props.authorTime.length/2) * 14; // 基础宽度为用户名和时间的长度
+    const baseWidth = (props.authorName.length + 3*props.authorTime.length/5) * 14; // 基础宽度为用户名和时间的长度
     const charWidth = 14; // 字体大小为 14px
     const maxChars = 55;// 字数节点
     const length = props.content.length;
     if (length <= maxChars) {// 如果字数少于55
-        return `${length * charWidth + baseWidth}px`;
+        if((length * charWidth) + 40 < baseWidth) {
+            return `${baseWidth}px`
+        } else {
+            return `${length * charWidth + 40}px`;
+        }
     }
     return '70%'; // 超过 55 个字符时，宽度为 70%
 });
@@ -110,7 +114,11 @@ const OpenAItextareaWidth = computed(() => {
     const maxChars = 55;// 字数节点
     const length = props.openAIcontent.length;
     if (length <= maxChars) {// 如果字数少于55
-        return `${length * charWidth + baseWidth}px`;
+        if((length * charWidth) + 40 < baseWidth) {
+            return `${baseWidth}px`
+        } else {
+            return `${length * charWidth + 30}px`;
+        }
     }
     return '70%'; // 超过 55 个字符时，宽度为 70%
 });
