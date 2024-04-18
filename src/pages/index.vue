@@ -42,6 +42,7 @@
 import { ref } from "vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
+import { message } from 'ant-design-vue';
 
 const circularTexts = [
   '></><></><><></><></><></><></><></>',
@@ -86,7 +87,7 @@ const gouse = () => {
 }
 
 const goDocument = () => {
-  router.push('/document')
+  message.info("使用文档还没书写")
 }
 </script>
 
