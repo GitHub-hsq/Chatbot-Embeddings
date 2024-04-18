@@ -1,14 +1,43 @@
 {
   "include": [
-    // other files...
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "test/**/*.ts",
+    "test/**/*.tsx",
     "./typed-router.d.ts"
   ],
+  "exclude": [
+    "node_modules"
+  ],
   "compilerOptions": {
-    // ...
-    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@assets/*": [
+        "src/assets/*"
+      ],
+      "@components/*": [
+        "src/components/*"
+      ],
+      "@/*": [
+        "src/*"
+      ],
+      "@pages/*": [
+        "src/pages/*"
+      ],
+      "@store/*": [
+        "src/store/*"
+      ],
+      "@utils/*": [
+        "src/utils/*"
+      ]
+    },
+    "moduleResolution": "Node",
+    "module": "ESNext",// 解决import.meta.env.VITE_REACT_APP_API_URL;报错
+    "skipLibCheck": true,// 跳过node_modules目录检查
     "types": [
       // other types...
-      "unplugin-vue-router/client"
+      "unplugin-vue-router/client",
+      "vite/client"
     ]
     // other options...
   }
