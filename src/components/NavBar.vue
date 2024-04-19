@@ -55,7 +55,7 @@
             </template>
             <!-- 下面这是操作列表 -->
             <template #actions>
-                <setting-outlined key="setting" />
+                <!-- <setting-outlined key="setting" /> -->
                 <edit-outlined key="edit" @click="gotoUserInfo"/>
                 <div style="width: 100%;" @mouseover="hoverin" @mouseleave="hoverout" @click="logout">
                     <img v-if="isShowHoverLogout" style="width: 14px;" src="@/assets/static/logoutin.svg">

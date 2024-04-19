@@ -111,7 +111,7 @@ const textareaWidth = computed(() => {
 const OpenAItextareaWidth = computed(() => {
     const baseWidth = (props.openAIauthorName.length + props.openAIauthorTime.length/2) * 14; // 基础宽度为用户名和时间的长度
     const charWidth = 14; // 字体大小为 14px
-    const maxChars = 55;// 字数节点
+    const maxChars = 65;// 字数节点
     const length = props.openAIcontent.length;
     if (length <= maxChars) {// 如果字数少于55
         if((length * charWidth) + 40 < baseWidth) {

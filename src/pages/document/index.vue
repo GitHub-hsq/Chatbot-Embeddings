@@ -116,7 +116,12 @@ const getTableData = () => {
     tableData.value = cloneDeep(result.data)
     loading.value = false
   }).catch((error)=> {
-    message.error("获取文档失败")
+    if(error.response.status === 404) {
+      message.info("当前没有上传的文档")
+    } else {
+      message.error("获取文档失败")
+    }
+    
     loading.value = false
   })
 }
