@@ -8,7 +8,7 @@ const router = createRouter({
 
 
 router.beforeEach((to, from, next) => {
-    if(to.name !== '/' && to.name !== '/user/account/register' && to.name !== '/user/account/login') {
+    if(to.name !== '/' && to.name !== '/user/account/register' && to.name !== '/user/account/login' && to.name !== '/document/UseDocument/') {
         // 需要鉴权
         if(localStorage.getItem("jwt_token")) {
             next()

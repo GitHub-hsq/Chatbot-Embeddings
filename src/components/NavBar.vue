@@ -2,7 +2,11 @@
     <div style="background-color: rgba(23, 23, 23); width: 100vw; height: 7.7vh;">
         <nav class="navbar navbar-expand-lg navbar-dark">
             <div class="container">
-                <router-link class="navbar-brand" to="/">哈士奇 AI</router-link>
+                <div class="login-title-icon navbar-brand" @click="gohome">
+                    <img style="width: 35px; margin-right: 4px;" src="@/assets/static/openai.svg" alt="商标">
+                    <span style="color: #e6e6e6; font-size: 18px;">哈士奇 AI</span>
+                </div>
+                <!-- <router-link class="navbar-brand" to="/">哈士奇 AI</router-link> -->
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
                 </button>
@@ -76,6 +80,10 @@ const store = useStore();
 const isShowUserInfo = ref<boolean>(false)
 const isShowHoverLogout = ref<boolean>(false)
 
+const gohome = () => {
+    router.push('/')
+}
+
 const gotoUserInfo = () => {
     handleMouseLeave()
     router.push("/user/account/info")
@@ -114,4 +122,11 @@ const hoverout = () => {
         border-radius: 0%;
     }
 }
+
+.login-title-icon {
+        display: flex;
+        justify-content: start;
+        align-items: center;
+        cursor: pointer;
+    }
 </style>

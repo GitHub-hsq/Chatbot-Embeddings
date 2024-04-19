@@ -6,12 +6,6 @@
         <el-button color="#000" round size="large" plain @click="goDocument">使用文档</el-button>
       </div>
       <div class="content-text">
-        <!-- <div class="loading">
-          <div v-for="index in 36" :key="index" class="dot"></div>
-        </div> -->
-        <!-- <div class="right-ccontent">
-          <img style="width: 14vw;" src="@/assets/static/ChatGPT.svg">
-        </div> -->
         <h1 id="animatedText" class="centerText">{{animatedTexts}}</h1>
         <h3 style="color: #fff;">旨在构建更加快速、专业、简洁的知识库</h3>
       </div>
@@ -87,7 +81,7 @@ const gouse = () => {
 }
 
 const goDocument = () => {
-  message.info("使用文档还没书写")
+  router.push("/document/UseDocument/")
 }
 </script>
 
