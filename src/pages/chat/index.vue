@@ -66,15 +66,16 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, computed } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, computed } from 'vue'
 import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
 import type { ChatOptions, IChoices } from '../typings/types';
 import type { SelectProps } from 'ant-design-vue';
 import { prettyObject, getHeaders } from "../utils/format";
 import { message } from 'ant-design-vue';
 import { useStore, Store } from 'vuex';
-import type { MenuProps } from 'ant-design-vue';
 import commentItem from '../../components/chat/commentItem.vue';
+import { cloneDeep } from 'lodash'
+import localforage from 'localforage';
   
 type Comment = Record<string, string>;
 
@@ -98,13 +99,14 @@ const selectModelOptions = ref<SelectProps['options']>([
   },
 ])
 
+let username = store.state.user.username;
 const chatModel = ref<string>('gpt-3.5-plus');
 const submitting = ref<boolean>(false);// 提交按钮是否可用
 const value = ref<string>('');// 评论内容
 const connectDatabase = ref<Boolean>(false);// 链接数据库
 const connectLoading = ref<Boolean>(false);
 const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
-  const comments = ref<Comment[]>([
+const comments = ref<Comment[]>([
   // {
   //   author: 'OpenAI',// 注释作者的元素
   //   avatar: AiavatarUrl.value,// 头像
@@ -122,7 +124,6 @@ const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd
 let finished = false;
 let responseText = "";
 let remainText = "";
-const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
 
 const options: ChatOptions = {
   type: 'OpenAISend',// 默认不连接数据库
@@ -142,6 +143,16 @@ const options: ChatOptions = {
       role: "assistant",
       content: `${remainText}\n`
     })
+
+    // 保存数据
+    localforage.getItem(`${username}_History`).then((response) => {
+      let HistoryList: Comment[] = response as Comment;
+      HistoryList.push(cloneDeep(comments.value[comments.value.length - 1]))
+      localforage.setItem(`${username}_History`, HistoryList)
+    }).catch((error) => {
+      console.log("聊天记录读取失败")
+    })
+
     remainText = '';
     submitting.value = false;
     if (!finished) {
@@ -157,16 +168,26 @@ const options: ChatOptions = {
     const Prompt = value.value;
     value.value = '';//清空输入框的内容
     submitting.value = true;
-  
+    let datatime = new Date()
+
+    let userobject = {
+      author: '您',// 注释作者的元素
+      avatar: AiavatarUrl.value,// 头像
+      content: Prompt,// 言论
+      datetime: datatime.toLocaleString(),// 时间
+    }
+
+    localforage.getItem(`${username}_History`).then((response) => {
+      let HistoryList: Comment[] = response as Comment;
+      HistoryList.push(userobject)
+      localforage.setItem(`${username}_History`, HistoryList)
+    }).catch((error) => {
+      console.log("聊天记录读取失败")
+    })
+
     comments.value = [
       ...comments.value,
-      {
-        author: '您',// 注释作者的元素
-        avatar: AiavatarUrl.value,// 头像
-        content: Prompt,// 言论
-        datetime: new Date().toLocaleString(),// 时间
-      }, 
-      
+      userobject
     ];
   
     nextTick(()=> {
@@ -182,9 +203,8 @@ const options: ChatOptions = {
     })
 
     if(store.state.ai.socket) {
-      if(connectDatabase) {
-        options.question = Prompt
-      }
+      options.question = Prompt // 便于后端数据库的存储
+      options.datatime = datatime
       options.config.model = chatModel.value
       store.state.ai.socket.send(JSON.stringify(options));// 搜索
       comments.value = [
@@ -214,6 +234,7 @@ const options: ChatOptions = {
     connectLoading.value = true
     if (value) {
       if(!store.state.ai.socket) {
+        connectDatabase.value = false;
         message.error("数据库链接失败")
         connectLoading.value = false
         return
@@ -221,6 +242,7 @@ const options: ChatOptions = {
       options.type = "OpenAISendData"// 链接数据库进行搜索
       options.embeddingModel = "text-embedding-3-small"
     } else {
+      connectDatabase.value = false;
       options.type = "OpenAISend"// 不链接数据库搜索
       delete options.embeddingModel
     }
@@ -265,23 +287,46 @@ const options: ChatOptions = {
   socket.onclose = () => {
     connectDatabase.value =false
   }
-  
-  // 创建一个计算属性来根据内容长度调整宽度
-  const textareaWidth = computed(() => {
-      const baseWidth = (('OpenAI').length + new Date().toLocaleString().length/2) * 14; // 基础宽度为用户名和时间的长度
-      const charWidth = 14; // 字体大小为 14px
-      const maxChars = 55;// 字数节点
-      const length = remainText.length;// AI回答的内容
-      if (length <= maxChars) {// 如果字数少于55
-          return `${length * charWidth + baseWidth}px`;
+
+  const initChatHistory = () => {
+    localforage.getItem(`${username}_History`).then((response) => {
+      if(response === null) {
+        localforage.setItem(`${username}_History`, [])
+      } else {
+        const comment: Comment = response as Comment; // 这里进行类型断言
+        comments.value = cloneDeep(comment);
+        nextTick(()=> {
+          let container = document.querySelector('.list');
+          if(container) {
+            container.scrollTop = container.scrollHeight;
+          } 
+        })
       }
-      return '70%'; // 超过 55 个字符时，宽度为 70%
-  });
+    }).catch((error) => {
+      console.log("读取聊天记录失败",error)
+    })
+  }
 
   onUnmounted(() => {
     socket.close()
     connectLoading.value = false
     store.commit("ai/updateSocket", null)
+  })
+
+  onMounted(() => {
+    if(username === null || username === '') {// 浏览器刷新的话store会被清空
+      store.dispatch("user/getinfo", {
+        success(rse) {
+          username = cloneDeep(rse.username)
+          initChatHistory()
+        },
+        error(error) {
+          message.error("获取用户信息失败",error.message)
+        }
+      })
+    } else {// 存在用户名，直接初始化
+      initChatHistory()
+    }
   })
 </script>
   

@@ -14,7 +14,7 @@
                 <a-card :bordered="false" class="card-center">
                     <a-card-meta style="width: 100%;">
                         <template #description>
-                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9;  padding: 0;" :bordered="false" autoSize></a-textarea>
+                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9;  padding: 0; pointer-events: none;" :bordered="false" autoSize></a-textarea>
                         </template>
                     </a-card-meta>
                 </a-card>
@@ -39,7 +39,7 @@
                 <a-card :bordered="false" class="openAI-card-center">
                     <a-card-meta style="width: 100%;">
                         <template #description>
-                            <a-textarea ref="openAITextareaRef" v-bind:value="openAIcontent" style="padding: 0;" :bordered="false" autoSize></a-textarea>
+                            <a-textarea ref="openAITextareaRef" v-bind:value="openAIcontent" style="padding: 0; pointer-events: none;" :bordered="false" autoSize></a-textarea>
                         </template>
                     </a-card-meta>
                 </a-card>
@@ -190,7 +190,6 @@ const OpenAItextareaWidth = computed(() => {
         }
     }
 }
-
 
 :deep(.ant-card-body) {
     padding: 15px 15px;

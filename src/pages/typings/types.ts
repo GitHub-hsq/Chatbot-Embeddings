@@ -22,6 +22,7 @@ export interface ChatOptions {
   config: LLMConfig;
   embeddingModel?: String;
   question?: String;
+  datatime?: Date;
 
   onUpdate?: (message: string, chunk: string) => void;
   onFinish?: (message: string) => void;
