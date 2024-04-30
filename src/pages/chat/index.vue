@@ -1,5 +1,5 @@
 <template>
-    <div class="onecenter">
+    <div class="onecenter" v-loading="loading">
 
       <a-space class="connectStatus">
         <div class="selectModel">
@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, computed } from 'vue'
+import { nextTick,onMounted, onUnmounted, ref, computed } from 'vue'
 import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
 import type { ChatOptions, IChoices } from '../typings/types';
 import type { SelectProps } from 'ant-design-vue';
@@ -76,6 +76,7 @@ import { useStore, Store } from 'vuex';
 import commentItem from '../../components/chat/commentItem.vue';
 import { cloneDeep } from 'lodash'
 import localforage from 'localforage';
+import { saveChatHistory, getHistory } from '../document/api'
   
 type Comment = Record<string, string>;
 
@@ -100,7 +101,8 @@ const selectModelOptions = ref<SelectProps['options']>([
 ])
 
 let username = store.state.user.username;
-const chatModel = ref<string>('gpt-3.5-plus');
+let loading = ref<boolean>(false);
+const chatModel = ref<string>('gpt-3.5-turbo');
 const submitting = ref<boolean>(false);// 提交按钮是否可用
 const value = ref<string>('');// 评论内容
 const connectDatabase = ref<Boolean>(false);// 链接数据库
@@ -137,7 +139,38 @@ const options: ChatOptions = {
     top_p: 1
   }
 }
-  
+
+  const getHistorySign = (isOpenai?: boolean) => {
+    localforage.getItem(`${username}_sign`).then((response) => {
+      if(response === null) {
+        console.log("读取聊天记录标识失败")
+      } else {
+        let res = response as number;
+        localforage.setItem(`${username}_sign`, res += 1)
+        let num = 2;
+        if(res + 1 > num && isOpenai) {// 大于10条记录，将记录存储到数据库当中,并重置标识
+          // 保存到数据库
+          localforage.getItem(`${username}_History`).then((response) => {
+            let HistoryList: Comment[] = response as Comment;
+            
+            saveChatHistory({
+              chatList: cloneDeep(HistoryList.slice(-num))
+            }, {headers: {Authorization: "Bearer " + store.state.user.token}}).then((resp)=> {
+              // console.log("聊天记录存储成功",resp)
+            }).catch((error) => {
+              console.log("聊天记录存储失败！",error)
+            })
+          }).catch((error) => {
+            console.log("聊天记录读取失败")
+          })
+          localforage.setItem(`${username}_sign`, 0)
+        }
+      }
+    }).catch((error) => {
+      console.log("读取聊天记录标识失败",error)
+    })
+  }
+
   const finish = () => {
     options.messages.push({
       role: "assistant",
@@ -147,11 +180,13 @@ const options: ChatOptions = {
     // 保存数据
     localforage.getItem(`${username}_History`).then((response) => {
       let HistoryList: Comment[] = response as Comment;
+      // 判断存入的聊天记录是否大于10条，如果大于，则存储到数据库当中，否则继续使用indexDB缓存
       HistoryList.push(cloneDeep(comments.value[comments.value.length - 1]))
       localforage.setItem(`${username}_History`, HistoryList)
     }).catch((error) => {
       console.log("聊天记录读取失败")
     })
+    getHistorySign(true)
 
     remainText = '';
     submitting.value = false;
@@ -184,6 +219,7 @@ const options: ChatOptions = {
     }).catch((error) => {
       console.log("聊天记录读取失败")
     })
+    getHistorySign()
 
     comments.value = [
       ...comments.value,
@@ -264,6 +300,8 @@ const options: ChatOptions = {
 
   socket.onmessage = (msg) => {
     if (msg.data === "[DONE]") {// 消息返回结束了，否则会出现bug
+      // 更新时间
+      comments.value[comments.value.length - 1].datetime = new Date().toLocaleString()
       finish()
       return 
     }
@@ -289,21 +327,31 @@ const options: ChatOptions = {
   }
 
   const initChatHistory = () => {
-    localforage.getItem(`${username}_History`).then((response) => {
+    localforage.getItem(`${username}_sign`).then((response) => {
       if(response === null) {
-        localforage.setItem(`${username}_History`, [])
-      } else {
-        const comment: Comment = response as Comment; // 这里进行类型断言
-        comments.value = cloneDeep(comment);
-        nextTick(()=> {
-          let container = document.querySelector('.list');
-          if(container) {
-            container.scrollTop = container.scrollHeight;
-          } 
-        })
+        // 对聊天记录初始化标识
+        localforage.setItem(`${username}_sign`, 0)
       }
     }).catch((error) => {
-      console.log("读取聊天记录失败",error)
+      loading.value = false
+      console.log("读取聊天记录标识失败",error)
+    })
+
+    localforage.setItem(`${username}_History`, [])// 无论有没有，直接初始化
+
+    getHistory({headers: {Authorization: "Bearer " + store.state.user.token}}).then((res) => {
+      const comment: Comment[] = res.data as unknown as Comment[];
+      comments.value = cloneDeep(comment);
+      nextTick(()=> {
+        let container = document.querySelector('.list');
+        if(container) {
+          container.scrollTop = container.scrollHeight;
+        } 
+      })
+      loading.value = false
+    }).catch((error) => {
+      loading.value = false
+      console.log("获取聊天记录失败！",error)
     })
   }
 
@@ -314,6 +362,7 @@ const options: ChatOptions = {
   })
 
   onMounted(() => {
+    loading.value = true
     if(username === null || username === '') {// 浏览器刷新的话store会被清空
       store.dispatch("user/getinfo", {
         success(rse) {
@@ -321,6 +370,7 @@ const options: ChatOptions = {
           initChatHistory()
         },
         error(error) {
+          loading.value = false
           message.error("获取用户信息失败",error.message)
         }
       })
