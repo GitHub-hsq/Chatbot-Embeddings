@@ -66,18 +66,19 @@ typeWriter();
 const gouse = () => {
   const is_login = localStorage.getItem("jwt_token");
   if(is_login) {// 已经存在token并且没有过期就自动登录
-        store.commit("user/updateToken", is_login)
-        store.dispatch("user/getinfo", {
-          success(rse) {
-            router.push('/chat')
-          },
-          error(error) {
-            router.push("/login")  
-          }
-        })
-    } else {
-      router.push("/login")
-    }
+    store.commit("user/updateToken", is_login)
+    store.dispatch("user/getinfo", {
+      success(rse) {
+        router.push('/chat')
+      },
+      error(error) {
+        router.push("/user/account/login")  
+      }
+    })
+  } else {
+    console.log("没有获取到token")
+    router.push("/user/account/login")
+  }
 }
 
 const goDocument = () => {

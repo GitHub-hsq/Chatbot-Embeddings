@@ -21,6 +21,9 @@
                         <li class="nav-item">
                         <router-link :class="{ 'nav-link active': router.path === '/document', 'nav-link': router.path !== '/document'}" to="/document">文档</router-link>
                         </li>
+                        <li class="nav-item" v-if="store.state.user.persona !== '普通用户' && store.state.user.persona">
+                        <router-link :class="{ 'nav-link active': router.path === '/roleManage', 'nav-link': router.path !== '/roleManage'}" to="/roleManage">角色管理</router-link>
+                        </li>
                     </ul>
                     <ul class="navbar-nav" v-if="store.state.user.is_login">
                         <li class="nav-item dropdown">
