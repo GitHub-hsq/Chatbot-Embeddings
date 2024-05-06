@@ -55,5 +55,13 @@ export function ResetUser(data, headers) {
     return axios.post(`${baseUrl}/ResetUser`, data, headers)
 }
 
+export function editDocument(data, headers) {
+    return axios.post(`${baseUrl}/EditDocuments`, data, headers)
+}
+
+export function deleteChatHistory(data, headers) {
+    return axios.post(`${baseUrl}/chat/deleteChatHistory`, data, headers)
+}
+
 
 

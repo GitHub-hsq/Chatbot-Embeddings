@@ -79,7 +79,7 @@
                                     <el-link @click="gotoRegister">前往注册</el-link>
                                 </div>
 
-                                <el-link style="margin-right: 0;">忘记密码</el-link>
+                                <el-link @click="ResetPassword" style="margin-right: 0;">忘记密码</el-link>
                             </div>
                             <div v-else class="card-meta-center">
                                 <span>已有账户，</span>
@@ -231,6 +231,10 @@ const gotoRegister = () => {
 }
 const gotoLogin = () => {
     router.push('/user/account/login')
+}
+
+const ResetPassword = () => {
+    message.info("请联系管理员重置密码")
 }
 
 defineExpose({

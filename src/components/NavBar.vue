@@ -58,7 +58,7 @@
             </template>
             <!-- 下面这是操作列表 -->
             <template #actions>
-                <!-- <setting-outlined key="setting" /> -->
+                <setting-outlined key="setting" @click="gotoSetting"/>
                 <edit-outlined key="edit" @click="gotoUserInfo"/>
                 <div style="width: 100%;" @mouseover="hoverin" @mouseleave="hoverout" @click="logout">
                     <img v-if="isShowHoverLogout" style="width: 14px;" src="@/assets/static/logoutin.svg">
@@ -69,6 +69,28 @@
             </a-card-meta>
         </a-card>
     </el-affix>
+
+    <el-dialog v-model="dialogTableVisible"  title="设置" width="40vw" style="height: 70vh;">
+        <div class="dialogBody" v-loading="submitting">
+            <div class="dialogItem">
+                <span class="database-status">清除聊天记录</span>
+                <div style="width: 40%;">
+                    <el-select v-model="ClearRange" placeholder="Select" style="width: 60%; margin-right: 10px; color: #333;">
+                        <el-option
+                            v-for="item in options"
+                            :key="item.value"
+                            :label="item.label"
+                            :value="item.value"
+                        />
+                    </el-select>
+                    <el-button color="#626aef" class="subminButton" html-type="submit" :loading="submitting" type="primary" @click="handleClearance">
+                    清除
+                    </el-button>
+                </div>
+
+            </div>
+        </div>
+    </el-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -76,12 +98,37 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { SettingOutlined, EditOutlined } from '@ant-design/icons-vue';
+import { deleteChatHistory } from '../pages/document/api'
+import { ElMessage } from 'element-plus'
 
 const router = useRouter();
 const store = useStore();
 
 const isShowUserInfo = ref<boolean>(false)
 const isShowHoverLogout = ref<boolean>(false)
+const dialogTableVisible = ref(false)
+const submitting = ref(false)
+
+const getHeaders = () => {
+  return {Authorization: "Bearer " + store.state.user.token}
+}
+
+const options = [
+  {
+    value: '所有',
+    label: '所有',
+  },
+  {
+    value: '一周前',
+    label: '一周前',
+  },
+  {
+    value: '三天前',
+    label: '三天前',
+  }
+]
+
+const ClearRange = ref<string>('一周前')
 
 const gohome = () => {
     router.push('/')
@@ -90,6 +137,11 @@ const gohome = () => {
 const gotoUserInfo = () => {
     handleMouseLeave()
     router.push("/user/account/info")
+}
+
+const gotoSetting = () => {
+    handleMouseLeave()
+    dialogTableVisible.value = true
 }
 
 const logout = () => {
@@ -109,6 +161,36 @@ const hoverin = () => {
 }
 const hoverout = () => {
     isShowHoverLogout.value = false;
+}
+
+const deleteChat = (weekAgo) => {
+    deleteChatHistory({id:null, datetime: weekAgo}, {headers: getHeaders()}).then((result) => {
+        submitting.value = false
+        if(result.data.status === 'success') {
+            ElMessage.success(result.data.message)
+        } else {
+            ElMessage.error(result.data.message)
+        }  
+    }).catch((error)=> {
+        submitting.value = false
+        ElMessage.error("操作失败", error.message)
+    })
+}
+
+const handleClearance = () => {
+    submitting.value = true
+    let now = new Date(); // 获取当前日期和时间
+    if(ClearRange.value === '所有') {
+        deleteChat(now)
+    } else if(ClearRange.value === '一周前') {
+        let oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // 一周有7天，一天有24小时，一小时有60分钟，一分钟有60秒，一秒有1000毫秒
+        deleteChat(oneWeekAgo)
+
+    } else if(ClearRange.value === '三天前') {
+        let threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+        deleteChat(threeDaysAgo)
+
+    }
 }
 </script>
 
@@ -132,4 +214,21 @@ const hoverout = () => {
         align-items: center;
         cursor: pointer;
     }
+
+.dialogBody {
+    display: flex;
+    flex-direction: column;
+    margin-top: 3%;
+    .dialogItem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+.database-status {
+    font-family: Arial, sans-serif; /* 设置字体 */
+    font-size: 17px; /* 设置字体大小 */
+    font-weight: bold; /* 设置字体粗细 */
+    color: #333; /* 设置字体颜色 */
+}
 </style>

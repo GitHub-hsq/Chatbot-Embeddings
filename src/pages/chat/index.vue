@@ -271,14 +271,17 @@ const options: ChatOptions = {
     if (value) {
       if(!store.state.ai.socket) {
         connectDatabase.value = false;
+        localforage.setItem(`${username}_database`, false)
         message.error("数据库链接失败")
         connectLoading.value = false
         return
       }
+      localforage.setItem(`${username}_database`, true)
       options.type = "OpenAISendData"// 链接数据库进行搜索
       options.embeddingModel = "text-embedding-3-small"
     } else {
       connectDatabase.value = false;
+      localforage.setItem(`${username}_database`, false)
       options.type = "OpenAISend"// 不链接数据库搜索
       delete options.embeddingModel
     }
@@ -291,6 +294,21 @@ const options: ChatOptions = {
 
   socket.onopen = () => {
     store.commit("ai/updateSocket", socket);
+    if(username === null || username === '') {// 浏览器刷新的话store会被清空
+      store.dispatch("user/getinfo", {
+        success(rse) {
+          username = cloneDeep(rse.username)
+          initChatHistory()
+        },
+        error(error) {
+          loading.value = false
+          message.error("获取用户信息失败",error.message)
+        }
+      })
+      initDatabase()
+    } else {// 存在用户名，直接初始化
+      initDatabase()
+    }
   };
 
   socket.onerror = (error) => {
@@ -355,6 +373,20 @@ const options: ChatOptions = {
     })
   }
 
+  const initDatabase = () => {
+    localforage.getItem(`${username}_database`).then((response) => {
+      if(response === null) {
+        // 对聊天记录初始化标识
+        localforage.setItem(`${username}_database`, false)
+      } else {
+        connectDatabase.value = response as boolean
+      }
+    }).catch((error) => {
+      loading.value = false
+      console.log("数据库连接标识失败",error)
+    })
+  }
+
   onUnmounted(() => {
     socket.close()
     connectLoading.value = false
@@ -376,6 +408,7 @@ const options: ChatOptions = {
       })
     } else {// 存在用户名，直接初始化
       initChatHistory()
+      initDatabase()
     }
   })
 </script>
