@@ -4,11 +4,26 @@
     :data="filterTableData" 
     v-loading="loading"
     :default-sort="{ prop: 'persona', order: 'descending' }"
-    style="width: 100%; height:calc(100vh - 11.7vh);"
+    style="width: 100%; height:calc(100vh - 7.7vh);"
     >
       <el-table-column label="用户ID" prop="userid" />
       <el-table-column label="用户名" prop="username" />
-      <el-table-column label="用户身份" prop="persona" />
+      <!-- <el-table-column label="用户身份" prop="persona" /> -->
+
+      <el-table-column label="用户身份">
+        <template #default="persona">
+          <div style="display: flex;" v-if="persona.row.persona === '超级管理员'">
+            <img style="width: 30%;" src="@/assets/static/svip.svg">
+          </div>
+          <div style="display: flex;" v-else-if="persona.row.persona === '管理员'">
+            <img style="width: 25%;" src="@/assets/static/vip.svg">
+          </div>
+          <div style="display: flex;" v-else>
+            <img style="width: 22%; " src="@/assets/static/putong.svg">
+          </div>
+          
+        </template>
+      </el-table-column>
       <el-table-column align="right">
         <template #header>
           <el-input v-model="search" size="small" placeholder="输入 用户名 或者 ID 进行搜索" />
@@ -31,7 +46,7 @@
             type="danger"
             @click="handleDelete(scope.$index, scope.row)"
           >
-            Delete
+            删除
           </el-button>
         </template>
         <template #default="scope" v-else-if="store.state.user.persona === '管理员'">
@@ -152,8 +167,11 @@ getTableData()
 .main {
   display: flex;
   justify-content: center;
-  padding: 2vh 6vw;
+  padding: 0 6vw;
   width: 100vw;
   max-height: calc(100vh - 7.7vh);
+}
+:deep(.el-table__header) {
+  height: 6.5vh;
 }
 </style>

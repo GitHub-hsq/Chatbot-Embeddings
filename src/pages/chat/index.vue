@@ -7,7 +7,7 @@
             ref="selectModelRef"
             :bordered="false"
             v-model:value="chatModel"
-            style="min-width: 130px;"
+            style="min-width: 170px;"
           >
           <a-select-option v-for="option in selectModelOptions" :key="option.value" :value="option.value" :style="{ fontSize: '16px' }">{{ option.label }}</a-select-option>
           </a-select>
@@ -83,12 +83,12 @@ type Comment = Record<string, string>;
 const store = useStore();
 const selectModelOptions = ref<SelectProps['options']>([
   {
-    value: 'gpt-3.5-plus',
-    label: 'gpt-3.5-plus',
-  },
-  {
     value: 'gpt-3.5-turbo',
     label: 'gpt-3.5-turbo',
+  },
+  {
+    value: 'gpt-3.5-turbo-0125',
+    label: 'gpt-3.5-turbo-0125',
   },
   {
     value: 'gpt-4',
@@ -97,6 +97,14 @@ const selectModelOptions = ref<SelectProps['options']>([
   {
     value: 'gpt-4-all',
     label: 'gpt-4-all',
+  },
+  {
+    value: 'claude-3-opus-0229',
+    label: 'claude-3-opus-0229',
+  },
+  {
+    value: 'gpt-4-0125-preview',
+    label: 'gpt-4-0125-preview',
   },
 ])
 

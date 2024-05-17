@@ -4,7 +4,7 @@
             <div class="container">
                 <div class="login-title-icon navbar-brand" @click="gohome">
                     <img style="width: 35px; margin-right: 4px;" src="@/assets/static/openai.svg" alt="商标">
-                    <span style="color: #e6e6e6; font-size: 18px;">哈士奇 AI</span>
+                    <span style="color: #e6e6e6; font-size: 18px;">MAX 科技</span>
                 </div>
                 <!-- <router-link class="navbar-brand" to="/">哈士奇 AI</router-link> -->
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -13,16 +13,16 @@
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router.path === '/chat', 'nav-link': router.path !== '/chat'}" aria-current="page" to="/chat">劳动小哈</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/chat', 'nav-link': router.path !== '/chat'}" aria-current="page" to="/chat">对话</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router.path === '/uploadFile', 'nav-link': router.path !== '/uploadFile'}" to="/uploadFile">数据上传</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/uploadFile', 'nav-link': router.path !== '/uploadFile'}" to="/uploadFile">文档上传</router-link>
                         </li>
                         <li class="nav-item">
-                        <router-link :class="{ 'nav-link active': router.path === '/document', 'nav-link': router.path !== '/document'}" to="/document">文档</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/document', 'nav-link': router.path !== '/document'}" to="/document">文档管理</router-link>
                         </li>
                         <li class="nav-item" v-if="store.state.user.persona !== '普通用户' && store.state.user.persona">
-                        <router-link :class="{ 'nav-link active': router.path === '/roleManage', 'nav-link': router.path !== '/roleManage'}" to="/roleManage">角色管理</router-link>
+                        <router-link :class="{ 'nav-link active': router.path === '/roleManage', 'nav-link': router.path !== '/roleManage'}" to="/roleManage">用户管理</router-link>
                         </li>
                     </ul>
                     <ul class="navbar-nav" v-if="store.state.user.is_login">
