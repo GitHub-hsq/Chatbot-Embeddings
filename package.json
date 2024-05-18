@@ -17,8 +17,11 @@
     "babel-runtime": "^6.26.0",
     "bootstrap": "^5.3.3",
     "element-plus": "^2.6.1",
+    "github-markdown-css": "^5.5.1",
+    "highlight.js": "^11.9.0",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
+    "marked": "^12.0.2",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0",
     "vuex": "^4.0.2"
