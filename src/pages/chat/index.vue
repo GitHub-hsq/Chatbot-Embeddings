@@ -95,6 +95,10 @@ const selectModelOptions = ref<SelectProps['options']>([
     label: 'gpt-4',
   },
   {
+    value: 'gpt-4o',
+    label: 'gpt-4o',
+  },
+  {
     value: 'gpt-4-all',
     label: 'gpt-4-all',
   },
@@ -246,21 +250,27 @@ const options: ChatOptions = {
       content: `${Prompt}\n`
     })
 
-    if(store.state.ai.socket) {
-      options.question = Prompt // 便于后端数据库的存储
-      options.datatime = datatime
-      options.config.model = chatModel.value
-      store.state.ai.socket.send(JSON.stringify(options));// 搜索
-      comments.value = [
-        ...comments.value,
-        {
-          author: 'OpenAI',// 注释作者的元素
-          avatar: 'src/assets/static/ChatGPT.svg',// 头像
-          content: '',// 言论
-          datetime: new Date().toLocaleString(),// 时间
-        },  
-      ];
+ 
+    if(cloneDeep(comments.value[comments.value.length - 2])){ 
+      options.questions = Prompt +' '+ cloneDeep(comments.value[comments.value.length - 2].content) // 搜索的内容
+    } else {
+      options.questions = Prompt // 搜索的内容
     }
+    options.question = Prompt // 提问的问题
+    options.datatime = datatime
+    options.config.model = chatModel.value
+
+    store.state.ai.socket.send(JSON.stringify(options));// 搜索
+    comments.value = [
+      ...comments.value,
+      {
+        author: 'OpenAI',// 注释作者的元素
+        avatar: 'src/assets/static/ChatGPT.svg',// 头像
+        content: '',// 言论
+        datetime: new Date().toLocaleString(),// 时间
+      },  
+    ];
+
   
     submitting.value = false;
   
@@ -307,13 +317,14 @@ const options: ChatOptions = {
         success(rse) {
           username = cloneDeep(rse.username)
           initChatHistory()
+          initDatabase()
         },
         error(error) {
           loading.value = false
           message.error("获取用户信息失败",error.message)
         }
       })
-      initDatabase()
+      
     } else {// 存在用户名，直接初始化
       initDatabase()
     }
@@ -388,11 +399,31 @@ const options: ChatOptions = {
         localforage.setItem(`${username}_database`, false)
       } else {
         connectDatabase.value = response as boolean
+        if(response) {
+          options.type = "OpenAISendData"// 链接数据库进行搜索
+          options.embeddingModel = "text-embedding-3-small"
+        }
       }
     }).catch((error) => {
       loading.value = false
       console.log("数据库连接标识失败",error)
     })
+
+    // localforage.getItem(`${username}_model`).then((response) => {
+    //   if(response === null) {
+    //     // 模型
+    //     localforage.setItem(`${username}_model`, false)
+    //   } else {
+    //     connectDatabase.value = response as boolean
+    //     if(response) {
+    //       options.type = "OpenAISendData"// 链接数据库进行搜索
+    //       options.embeddingModel = "text-embedding-3-small"
+    //     }
+    //   }
+    // }).catch((error) => {
+    //   loading.value = false
+    //   console.log("数据库连接标识失败",error)
+    // })
   }
 
   onUnmounted(() => {

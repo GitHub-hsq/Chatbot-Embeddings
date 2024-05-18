@@ -17,14 +17,14 @@
                                         <li>点击主页快速开始进行注册并登录</li>
                                 </ul>
                                 <img style="width: 80%; margin-bottom: 1%; margin-right: 2px;" src="@/assets/images/loginView.png" alt="登录界面">
-                                <h4>第二步：上传数据</h4>
+                                <h4>第二步：文本上传</h4>
                                 <ul>
-                                        <li>登录成功后进入数据上传界面上传数据</li>
+                                        <li>登录成功后进入文档上传界面上传文档</li>
                                 </ul>
                                 <img style="width: 80%; margin-bottom: 1%; margin-right: 2px;" src="@/assets/images/uploadFiles.png" alt="数据上传界面">
                                 <h4>第三步：使用工具</h4>
                                 <ul>
-                                        <li>数据上传成功后返回聊天界面，打开数据库链接就可根据数据库的内容进行问答</li>
+                                        <li>数据上传成功后返回对话界面，打开数据库链接就可根据上传文档的内容进行问答</li>
                                 </ul>  
                                 <img style="width: 80%; margin-bottom: 1%; margin-right: 2px;" src="@/assets/images/chatView.png" alt="聊天界面">
                         </div>

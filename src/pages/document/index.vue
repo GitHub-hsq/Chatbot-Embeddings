@@ -4,7 +4,7 @@
           :data="filterTableData" 
           v-loading="loading"
           element-loading-text="正在拼命加载中..."
-          :default-sort="{ prop: 'documentType', order: 'descending' }"
+          
           boder     
           ref="multipleTableRef" 
           @selection-change="handleSelectionChange" 
