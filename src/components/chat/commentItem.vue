@@ -11,10 +11,11 @@
                 <span slot="author-time" class="ant-comment-content-author-time">{{ authorTime }} </span>
             </div>
             <div slot="conter-detail" class="conter-detail">
-                <a-card :bordered="false" class="card-center">
-                    <a-card-meta style="width: 100%;">
+                <a-card :bordered="false" class="card-center" style="width: 100%;">
+                    <a-card-meta style="width: 100%;font-size: 15px !important;">
                         <template #description>
-                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9; font-size: 15px; padding: 0; pointer-events: none;" :bordered="false" autoSize></a-textarea>
+                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9; padding: 0; pointer-events: none;" :bordered="false" autoSize></a-textarea>
+
                         </template>
                     </a-card-meta>
                 </a-card>
@@ -52,7 +53,7 @@
 
 <script lang='ts' setup>
 import { ref, computed } from 'vue'
-import { marked } from 'marked';  // 使用命名导出
+import { marked, Renderer } from 'marked';  // 使用命名导出
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github.css'; // 引入 highlight.js 的 GitHub 风格的样式
 import 'github-markdown-css'; // 引入 GitHub Markdown 样式
@@ -96,15 +97,14 @@ const textareaRef = ref(null);
 const openAITextareaRef = ref(null);
 
 
-// 使用配置项设置代码高亮
-marked.use({
-  renderer: {
-    code(code: string, lang: string) {
-      const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-      return `<pre><code class="hljs ${language}">${hljs.highlight(code, { language }).value}</code></pre>`;
-    }
-  }
-});
+// 使用 marked 自定义渲染器设置代码高亮
+const renderer = new Renderer();
+renderer.code = (code: string, lang: string) => {
+    const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+    return `<pre><code class="hljs ${language}">${hljs.highlight(code, { language }).value}</code></pre>`;
+};
+
+marked.use({ renderer });
 
 const compiledMarkdown = computed(() => marked(props.openAIcontent))
 
@@ -152,7 +152,7 @@ const OpenAItextareaWidth = computed(() => {
     }
     .conter {
         max-width: 70%;
-        font-size: 14px;
+        font-size: 15px;
         .conter-author {
             display: flex;
             flex-wrap: nowrap;
@@ -191,7 +191,7 @@ const OpenAItextareaWidth = computed(() => {
     }
     .openAIconter {
         max-width: 70%;
-        font-size: 14px;
+        font-size: 15px;
         .openAI-conter-author {
             display: flex;
             flex-wrap: nowrap;
@@ -239,7 +239,7 @@ const OpenAItextareaWidth = computed(() => {
   font-size: 85%;
   background-color: rgba(27,31,35,.05);
   border-radius: 3px;
-  margin: 0 2px;
+  margin: 0 0px;
 }
 
 </style>

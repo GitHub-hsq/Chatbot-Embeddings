@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="center-container">
-                <a-card :title="titleType" :bordered="false" style="width: 350px;">
+                <a-card :title="titleType" :bordered="false" style="width: 350px;text-align: center;">
                     <a-form
                     ref="formRef"
                     :model="formState"
