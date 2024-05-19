@@ -4,7 +4,7 @@
                         <div class="login-title">
                                 <div class="login-title-icon" @click="gohome">
                                         <img style="width: 45px; margin-right: 2px;" src="@/assets/static/ChatGPT.svg" alt="商标">
-                                        <span style="color: #555; font-size: 18px;">哈士奇 AI</span>
+                                        <span style="color: #555; font-size: 18px;">MAX 科技</span>
                                 </div>
                                 
                                 <div class="login-title-gohome">
