@@ -3,6 +3,7 @@
     <el-table 
     :data="filterTableData" 
     v-loading="loading"
+    empty-text="未找到相关用户"
     :default-sort="{ prop: 'persona', order: 'descending' }"
     style="width: 100%; height:calc(100vh - 7.7vh);"
     >
@@ -58,7 +59,7 @@
             type="danger"
             @click="handleDelete(scope.$index, scope.row)"
           >
-            Delete
+            删除
           </el-button>
         </template>
       </el-table-column>

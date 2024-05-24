@@ -4,7 +4,7 @@
           :data="filterTableData" 
           v-loading="loading"
           element-loading-text="正在拼命加载中..."
-          
+          empty-text="无相关内容"
           boder     
           ref="multipleTableRef" 
           @selection-change="handleSelectionChange" 
