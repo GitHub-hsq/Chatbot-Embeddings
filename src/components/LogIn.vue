@@ -10,7 +10,7 @@
             <div class="login-title">
                 <div class="login-title-icon" @click="gohome">
                     <img style="width: 35px; margin-right: 2px;" src="@/assets/static/ChatGPT.svg" alt="商标">
-                    <span style="color: #555;">哈士奇 AI</span>
+                    <span style="color: #555;">MAX 科技</span>
                 </div>
                 
                 <div class="login-title-gohome">
@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="center-container">
-                <a-card :title="titleType" :bordered="false" style="width: 350px;">
+                <a-card :title="titleType" :bordered="false" style="width: 350px;text-align: center;">
                     <a-form
                     ref="formRef"
                     :model="formState"
@@ -79,7 +79,7 @@
                                     <el-link @click="gotoRegister">前往注册</el-link>
                                 </div>
 
-                                <el-link style="margin-right: 0;">忘记密码</el-link>
+                                <el-link @click="ResetPassword" style="margin-right: 0;">忘记密码</el-link>
                             </div>
                             <div v-else class="card-meta-center">
                                 <span>已有账户，</span>
@@ -231,6 +231,10 @@ const gotoRegister = () => {
 }
 const gotoLogin = () => {
     router.push('/user/account/login')
+}
+
+const ResetPassword = () => {
+    message.info("请联系管理员重置密码")
 }
 
 defineExpose({

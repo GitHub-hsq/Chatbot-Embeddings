@@ -8,6 +8,7 @@ export default {
     // 定义状态
     id: "",
     username: "",
+    persona: "",
     photo: "",
     signature: "",
     token: "",
@@ -21,6 +22,7 @@ export default {
       state.photo = user.photo
       state.is_login = user.is_login
       state.signature = user.signature
+      state.persona = user.persona
     },
     updateToken(state, token) {
       state.token = token
@@ -31,7 +33,8 @@ export default {
       state.photo = ''
       state.token = ''
       state.is_login = false,
-      state.signature = ''
+      state.signature = '',
+      state.persona = ""
     }
   },
   actions: {
@@ -80,6 +83,7 @@ export default {
         }
 
       } catch (error) {
+        console.log("自动登录失败")
         data.error(error.data)
       }
     },

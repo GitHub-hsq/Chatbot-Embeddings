@@ -1,5 +1,5 @@
 <template>
-    <div class="onecenter">
+    <div class="onecenter" v-loading="loading">
 
       <a-space class="connectStatus">
         <div class="selectModel">
@@ -7,7 +7,7 @@
             ref="selectModelRef"
             :bordered="false"
             v-model:value="chatModel"
-            style="min-width: 130px;"
+            style="min-width: 170px;"
           >
           <a-select-option v-for="option in selectModelOptions" :key="option.value" :value="option.value" :style="{ fontSize: '16px' }">{{ option.label }}</a-select-option>
           </a-select>
@@ -66,45 +66,61 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, computed } from 'vue'
+import { nextTick,onMounted, onUnmounted, ref, computed } from 'vue'
 import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
 import type { ChatOptions, IChoices } from '../typings/types';
 import type { SelectProps } from 'ant-design-vue';
 import { prettyObject, getHeaders } from "../utils/format";
 import { message } from 'ant-design-vue';
 import { useStore, Store } from 'vuex';
-import type { MenuProps } from 'ant-design-vue';
 import commentItem from '../../components/chat/commentItem.vue';
+import { cloneDeep } from 'lodash'
+import localforage from 'localforage';
+import { saveChatHistory, getHistory } from '../document/api'
   
 type Comment = Record<string, string>;
 
 const store = useStore();
 const selectModelOptions = ref<SelectProps['options']>([
   {
-    value: 'gpt-3.5-plus',
-    label: 'gpt-3.5-plus',
-  },
-  {
     value: 'gpt-3.5-turbo',
     label: 'gpt-3.5-turbo',
+  },
+  {
+    value: 'gpt-3.5-turbo-0125',
+    label: 'gpt-3.5-turbo-0125',
   },
   {
     value: 'gpt-4',
     label: 'gpt-4',
   },
   {
+    value: 'gpt-4o',
+    label: 'gpt-4o',
+  },
+  {
     value: 'gpt-4-all',
     label: 'gpt-4-all',
   },
+  {
+    value: 'claude-3-opus-0229',
+    label: 'claude-3-opus-0229',
+  },
+  {
+    value: 'gpt-4-0125-preview',
+    label: 'gpt-4-0125-preview',
+  },
 ])
 
-const chatModel = ref<string>('gpt-3.5-plus');
+let username = store.state.user.username;
+let loading = ref<boolean>(false);
+const chatModel = ref<string>('gpt-3.5-turbo');
 const submitting = ref<boolean>(false);// 提交按钮是否可用
 const value = ref<string>('');// 评论内容
 const connectDatabase = ref<Boolean>(false);// 链接数据库
 const connectLoading = ref<Boolean>(false);
 const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
-  const comments = ref<Comment[]>([
+const comments = ref<Comment[]>([
   // {
   //   author: 'OpenAI',// 注释作者的元素
   //   avatar: AiavatarUrl.value,// 头像
@@ -122,7 +138,6 @@ const AiavatarUrl = ref<string>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd
 let finished = false;
 let responseText = "";
 let remainText = "";
-const chatPath = 'https://api.juheai.top/v1/chat/completions';// 正常问答
 
 const options: ChatOptions = {
   type: 'OpenAISend',// 默认不连接数据库
@@ -136,12 +151,55 @@ const options: ChatOptions = {
     top_p: 1
   }
 }
-  
+
+  const getHistorySign = (isOpenai?: boolean) => {
+    localforage.getItem(`${username}_sign`).then((response) => {
+      if(response === null) {
+        console.log("读取聊天记录标识失败")
+      } else {
+        let res = response as number;
+        localforage.setItem(`${username}_sign`, res += 1)
+        let num = 2;
+        if(res + 1 > num && isOpenai) {// 大于10条记录，将记录存储到数据库当中,并重置标识
+          // 保存到数据库
+          localforage.getItem(`${username}_History`).then((response) => {
+            let HistoryList: Comment[] = response as Comment;
+            
+            saveChatHistory({
+              chatList: cloneDeep(HistoryList.slice(-num))
+            }, {headers: {Authorization: "Bearer " + store.state.user.token}}).then((resp)=> {
+              // console.log("聊天记录存储成功",resp)
+            }).catch((error) => {
+              console.log("聊天记录存储失败！",error)
+            })
+          }).catch((error) => {
+            console.log("聊天记录读取失败")
+          })
+          localforage.setItem(`${username}_sign`, 0)
+        }
+      }
+    }).catch((error) => {
+      console.log("读取聊天记录标识失败",error)
+    })
+  }
+
   const finish = () => {
     options.messages.push({
       role: "assistant",
       content: `${remainText}\n`
     })
+
+    // 保存数据
+    localforage.getItem(`${username}_History`).then((response) => {
+      let HistoryList: Comment[] = response as Comment;
+      // 判断存入的聊天记录是否大于10条，如果大于，则存储到数据库当中，否则继续使用indexDB缓存
+      HistoryList.push(cloneDeep(comments.value[comments.value.length - 1]))
+      localforage.setItem(`${username}_History`, HistoryList)
+    }).catch((error) => {
+      console.log("聊天记录读取失败")
+    })
+    getHistorySign(true)
+
     remainText = '';
     submitting.value = false;
     if (!finished) {
@@ -157,16 +215,27 @@ const options: ChatOptions = {
     const Prompt = value.value;
     value.value = '';//清空输入框的内容
     submitting.value = true;
-  
+    let datatime = new Date()
+
+    let userobject = {
+      author: '您',// 注释作者的元素
+      avatar: AiavatarUrl.value,// 头像
+      content: Prompt,// 言论
+      datetime: datatime.toLocaleString(),// 时间
+    }
+
+    localforage.getItem(`${username}_History`).then((response) => {
+      let HistoryList: Comment[] = response as Comment;
+      HistoryList.push(userobject)
+      localforage.setItem(`${username}_History`, HistoryList)
+    }).catch((error) => {
+      console.log("聊天记录读取失败")
+    })
+    getHistorySign()
+
     comments.value = [
       ...comments.value,
-      {
-        author: '您',// 注释作者的元素
-        avatar: AiavatarUrl.value,// 头像
-        content: Prompt,// 言论
-        datetime: new Date().toLocaleString(),// 时间
-      }, 
-      
+      userobject
     ];
   
     nextTick(()=> {
@@ -181,22 +250,27 @@ const options: ChatOptions = {
       content: `${Prompt}\n`
     })
 
-    if(store.state.ai.socket) {
-      if(connectDatabase) {
-        options.question = Prompt
-      }
-      options.config.model = chatModel.value
-      store.state.ai.socket.send(JSON.stringify(options));// 搜索
-      comments.value = [
-        ...comments.value,
-        {
-          author: 'OpenAI',// 注释作者的元素
-          avatar: 'src/assets/static/ChatGPT.svg',// 头像
-          content: '',// 言论
-          datetime: new Date().toLocaleString(),// 时间
-        },  
-      ];
+ 
+    if(cloneDeep(comments.value[comments.value.length - 2])){ 
+      options.questions = Prompt +' '+ cloneDeep(comments.value[comments.value.length - 2].content) // 搜索的内容
+    } else {
+      options.questions = Prompt // 搜索的内容
     }
+    options.question = Prompt // 提问的问题
+    options.datatime = datatime
+    options.config.model = chatModel.value
+
+    store.state.ai.socket.send(JSON.stringify(options));// 搜索
+    comments.value = [
+      ...comments.value,
+      {
+        author: 'OpenAI',// 注释作者的元素
+        avatar: 'src/assets/static/ChatGPT.svg',// 头像
+        content: '',// 言论
+        datetime: new Date().toLocaleString(),// 时间
+      },  
+    ];
+
   
     submitting.value = false;
   
@@ -214,13 +288,18 @@ const options: ChatOptions = {
     connectLoading.value = true
     if (value) {
       if(!store.state.ai.socket) {
+        connectDatabase.value = false;
+        localforage.setItem(`${username}_database`, false)
         message.error("数据库链接失败")
         connectLoading.value = false
         return
       }
+      localforage.setItem(`${username}_database`, true)
       options.type = "OpenAISendData"// 链接数据库进行搜索
       options.embeddingModel = "text-embedding-3-small"
     } else {
+      connectDatabase.value = false;
+      localforage.setItem(`${username}_database`, false)
       options.type = "OpenAISend"// 不链接数据库搜索
       delete options.embeddingModel
     }
@@ -233,6 +312,22 @@ const options: ChatOptions = {
 
   socket.onopen = () => {
     store.commit("ai/updateSocket", socket);
+    if(username === null || username === '') {// 浏览器刷新的话store会被清空
+      store.dispatch("user/getinfo", {
+        success(rse) {
+          username = cloneDeep(rse.username)
+          initChatHistory()
+          initDatabase()
+        },
+        error(error) {
+          loading.value = false
+          message.error("获取用户信息失败",error.message)
+        }
+      })
+      
+    } else {// 存在用户名，直接初始化
+      initDatabase()
+    }
   };
 
   socket.onerror = (error) => {
@@ -242,6 +337,8 @@ const options: ChatOptions = {
 
   socket.onmessage = (msg) => {
     if (msg.data === "[DONE]") {// 消息返回结束了，否则会出现bug
+      // 更新时间
+      comments.value[comments.value.length - 1].datetime = new Date().toLocaleString()
       finish()
       return 
     }
@@ -265,23 +362,93 @@ const options: ChatOptions = {
   socket.onclose = () => {
     connectDatabase.value =false
   }
-  
-  // 创建一个计算属性来根据内容长度调整宽度
-  const textareaWidth = computed(() => {
-      const baseWidth = (('OpenAI').length + new Date().toLocaleString().length/2) * 14; // 基础宽度为用户名和时间的长度
-      const charWidth = 14; // 字体大小为 14px
-      const maxChars = 55;// 字数节点
-      const length = remainText.length;// AI回答的内容
-      if (length <= maxChars) {// 如果字数少于55
-          return `${length * charWidth + baseWidth}px`;
+
+  const initChatHistory = () => {
+    localforage.getItem(`${username}_sign`).then((response) => {
+      if(response === null) {
+        // 对聊天记录初始化标识
+        localforage.setItem(`${username}_sign`, 0)
       }
-      return '70%'; // 超过 55 个字符时，宽度为 70%
-  });
+    }).catch((error) => {
+      loading.value = false
+      console.log("读取聊天记录标识失败",error)
+    })
+
+    localforage.setItem(`${username}_History`, [])// 无论有没有，直接初始化
+
+    getHistory({headers: {Authorization: "Bearer " + store.state.user.token}}).then((res) => {
+      const comment: Comment[] = res.data as unknown as Comment[];
+      comments.value = cloneDeep(comment);
+      nextTick(()=> {
+        let container = document.querySelector('.list');
+        if(container) {
+          container.scrollTop = container.scrollHeight;
+        } 
+      })
+      loading.value = false
+    }).catch((error) => {
+      loading.value = false
+      console.log("获取聊天记录失败！",error)
+    })
+  }
+
+  const initDatabase = () => {
+    localforage.getItem(`${username}_database`).then((response) => {
+      if(response === null) {
+        // 对聊天记录初始化标识
+        localforage.setItem(`${username}_database`, false)
+      } else {
+        connectDatabase.value = response as boolean
+        if(response) {
+          options.type = "OpenAISendData"// 链接数据库进行搜索
+          options.embeddingModel = "text-embedding-3-small"
+        }
+      }
+    }).catch((error) => {
+      loading.value = false
+      console.log("数据库连接标识失败",error)
+    })
+
+    // localforage.getItem(`${username}_model`).then((response) => {
+    //   if(response === null) {
+    //     // 模型
+    //     localforage.setItem(`${username}_model`, false)
+    //   } else {
+    //     connectDatabase.value = response as boolean
+    //     if(response) {
+    //       options.type = "OpenAISendData"// 链接数据库进行搜索
+    //       options.embeddingModel = "text-embedding-3-small"
+    //     }
+    //   }
+    // }).catch((error) => {
+    //   loading.value = false
+    //   console.log("数据库连接标识失败",error)
+    // })
+  }
 
   onUnmounted(() => {
     socket.close()
     connectLoading.value = false
     store.commit("ai/updateSocket", null)
+  })
+
+  onMounted(() => {
+    loading.value = true
+    if(username === null || username === '') {// 浏览器刷新的话store会被清空
+      store.dispatch("user/getinfo", {
+        success(rse) {
+          username = cloneDeep(rse.username)
+          initChatHistory()
+        },
+        error(error) {
+          loading.value = false
+          message.error("获取用户信息失败",error.message)
+        }
+      })
+    } else {// 存在用户名，直接初始化
+      initChatHistory()
+      initDatabase()
+    }
   })
 </script>
   

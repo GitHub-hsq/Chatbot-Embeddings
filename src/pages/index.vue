@@ -6,12 +6,6 @@
         <el-button color="#000" round size="large" plain @click="goDocument">使用文档</el-button>
       </div>
       <div class="content-text">
-        <!-- <div class="loading">
-          <div v-for="index in 36" :key="index" class="dot"></div>
-        </div> -->
-        <!-- <div class="right-ccontent">
-          <img style="width: 14vw;" src="@/assets/static/ChatGPT.svg">
-        </div> -->
         <h1 id="animatedText" class="centerText">{{animatedTexts}}</h1>
         <h3 style="color: #fff;">旨在构建更加快速、专业、简洁的知识库</h3>
       </div>
@@ -42,6 +36,7 @@
 import { ref } from "vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
+import { message } from 'ant-design-vue';
 
 const circularTexts = [
   '></><></><><></><></><></><></><></>',
@@ -71,22 +66,23 @@ typeWriter();
 const gouse = () => {
   const is_login = localStorage.getItem("jwt_token");
   if(is_login) {// 已经存在token并且没有过期就自动登录
-        store.commit("user/updateToken", is_login)
-        store.dispatch("user/getinfo", {
-          success(rse) {
-            router.push('/chat')
-          },
-          error(error) {
-            router.push("/login")  
-          }
-        })
-    } else {
-      router.push("/login")
-    }
+    store.commit("user/updateToken", is_login)
+    store.dispatch("user/getinfo", {
+      success(rse) {
+        router.push('/chat')
+      },
+      error(error) {
+        router.push("/user/account/login")  
+      }
+    })
+  } else {
+    console.log("没有获取到token")
+    router.push("/user/account/login")
+  }
 }
 
 const goDocument = () => {
-  router.push('/document')
+  router.push("/document/UseDocument/")
 }
 </script>
 
@@ -322,94 +318,6 @@ const goDocument = () => {
  @pDeg: 360deg/@n;
  @duration: 2.5s; /**持续的时间 */
 
- .loading {
-    width: @containerSize;
-    height: @containerSize;
-    margin: 50px 50px;
-    position: relative;
-    border-radius:50%;
-    .dot {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      width: @ballSize;
-      height: @ballSize;
-      margin-left: calc(-@ballSize / 2);
-      margin-top: calc(-@ballSize / 2);
-      transform-origin: center (@containerSize/2 + @ballSize/2);
-      perspective: 70px;
-      transform-style: preserve-3d;
-      .loop (@i) when (@i > 0) {
-        &:nth-child(@{i}) {
-          transform: rotate(calc(@pDeg * (@i - 1)));
-          &::before,
-          &::after {
-            animation-delay: calc(-@duration / @n * (@i - 1) * 6);
-          }
-        }
-        .loop(@i - 1);
-      }
-      .loop(@n);
 
-      &::before,&::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: @ballSize;
-        height: @ballSize;
-        border-radius: 50%;
-      }
-
-      &::before {
-        top: -100%;
-        background: #626aef;
-       // box-shadow: 0 0 calc(@ballSize/2) 0.5px #6eff69;
-
-        animation: rotate-black @duration infinite;
-        @keyframes rotate-black {
-          0% {
-            animation-timing-function: ease-in;
-          }
-          25% {
-            transform: translate3d(0, 100%, @ballSize); //向上移动一个身位
-            animation-timing-function: ease-out;
-          }
-          50% {
-            transform: translate3d(0, 200%, 0); // 向下移动两个身位
-            animation-timing-function: ease-in;
-          }
-          75% {
-            transform: translate3d(0, 100%, -@ballSize); // 回到原点
-            animation-timing-function: ease-out;
-          }
-        }
-      }
-      &::after {
-        top: 100%;
-        background: #FFF;
-       // box-shadow: 0 0 calc(@ballSize/2) 0.5px #ebeaea;
-
-        animation: rotate-white @duration infinite;
-        @keyframes rotate-white {
-          0% {
-            animation-timing-function: ease-in;
-          }
-          25% {
-            transform: translate3d(0, -100%, -@ballSize); // 向下移动一个身位
-            animation-timing-function: ease-out;
-          }
-          50% {
-            transform: translate3d(0, -200%, 0);
-            animation-timing-function: ease-in;
-          }
-          75% {
-            transform: translate3d(0, -100%, @ballSize);
-            animation-timing-function: ease-out;
-          }
-        }
-      }
-    }
-  }
 
 </style>

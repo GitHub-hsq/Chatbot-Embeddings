@@ -11,10 +11,11 @@
                 <span slot="author-time" class="ant-comment-content-author-time">{{ authorTime }} </span>
             </div>
             <div slot="conter-detail" class="conter-detail">
-                <a-card :bordered="false" class="card-center">
-                    <a-card-meta style="width: 100%;">
+                <a-card :bordered="false" class="card-center" style="width: 100%;">
+                    <a-card-meta style="width: 100%;font-size: 15px !important;">
                         <template #description>
-                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9;  padding: 0;" :bordered="false" autoSize></a-textarea>
+                            <a-textarea ref="textareaRef" v-bind:value="content" style="color: #f9f9f9; padding: 0; pointer-events: none;" :bordered="false" autoSize></a-textarea>
+
                         </template>
                     </a-card-meta>
                 </a-card>
@@ -36,10 +37,11 @@
                 <span slot="openAI-author-time" class="openAI-author-time">{{ openAIauthorTime }} </span>
             </div>
             <div slot="openAI-conter-detail" class="openAI-conter-detail">
-                <a-card :bordered="false" class="openAI-card-center">
+                <a-card :bordered="false" class="openAI-card-center" style="width: 100%;min-width: 230px;">
                     <a-card-meta style="width: 100%;">
                         <template #description>
-                            <a-textarea ref="openAITextareaRef" v-bind:value="openAIcontent" style="padding: 0;" :bordered="false" autoSize></a-textarea>
+                            <!-- <a-textarea ref="openAITextareaRef" v-bind:value="openAIcontent" style="padding: 0; pointer-events: none;" :bordered="false" autoSize></a-textarea> -->
+                            <div v-html="compiledMarkdown" class="markdown-body"></div>
                         </template>
                     </a-card-meta>
                 </a-card>
@@ -51,6 +53,10 @@
 
 <script lang='ts' setup>
 import { ref, computed } from 'vue'
+import { marked, Renderer } from 'marked';  // 使用命名导出
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github.css'; // 引入 highlight.js 的 GitHub 风格的样式
+import 'github-markdown-css'; // 引入 GitHub Markdown 样式
 
 const props = defineProps({
     messageType: {
@@ -89,16 +95,31 @@ const props = defineProps({
 
 const textareaRef = ref(null);
 const openAITextareaRef = ref(null);
-const openAIavatarUrl = ref<String>('https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp')
+
+
+// 使用 marked 自定义渲染器设置代码高亮
+const renderer = new Renderer();
+renderer.code = (code: string, lang: string) => {
+    const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+    return `<pre><code class="hljs ${language}">${hljs.highlight(code, { language }).value}</code></pre>`;
+};
+
+marked.use({ renderer });
+
+const compiledMarkdown = computed(() => marked(props.openAIcontent))
 
 // 创建一个计算属性来根据内容长度调整宽度
 const textareaWidth = computed(() => {
-    const baseWidth = (props.authorName.length + props.authorTime.length/2) * 14; // 基础宽度为用户名和时间的长度
-    const charWidth = 14; // 字体大小为 14px
+    const baseWidth = (props.authorName.length + 3*props.authorTime.length/5) * 14; // 基础宽度为用户名和时间的长度
+    const charWidth = 15; // 字体大小为 14px
     const maxChars = 55;// 字数节点
     const length = props.content.length;
     if (length <= maxChars) {// 如果字数少于55
-        return `${length * charWidth + baseWidth}px`;
+        if((length * charWidth) + 40 < baseWidth) {
+            return `${baseWidth}px`
+        } else {
+            return `${length * charWidth + 40}px`;
+        }
     }
     return '70%'; // 超过 55 个字符时，宽度为 70%
 });
@@ -106,11 +127,15 @@ const textareaWidth = computed(() => {
 // 创建一个计算属性来根据内容长度调整宽度
 const OpenAItextareaWidth = computed(() => {
     const baseWidth = (props.openAIauthorName.length + props.openAIauthorTime.length/2) * 14; // 基础宽度为用户名和时间的长度
-    const charWidth = 14; // 字体大小为 14px
-    const maxChars = 55;// 字数节点
+    const charWidth = 15; // 字体大小为 14px
+    const maxChars = 65;// 字数节点
     const length = props.openAIcontent.length;
     if (length <= maxChars) {// 如果字数少于55
-        return `${length * charWidth + baseWidth}px`;
+        if((length * charWidth) + 40 < baseWidth) {
+            return `${baseWidth}px`
+        } else {
+            return `${length * charWidth + 30}px`;
+        }
     }
     return '70%'; // 超过 55 个字符时，宽度为 70%
 });
@@ -127,7 +152,7 @@ const OpenAItextareaWidth = computed(() => {
     }
     .conter {
         max-width: 70%;
-        font-size: 14px;
+        font-size: 15px;
         .conter-author {
             display: flex;
             flex-wrap: nowrap;
@@ -166,7 +191,7 @@ const OpenAItextareaWidth = computed(() => {
     }
     .openAIconter {
         max-width: 70%;
-        font-size: 14px;
+        font-size: 15px;
         .openAI-conter-author {
             display: flex;
             flex-wrap: nowrap;
@@ -183,9 +208,38 @@ const OpenAItextareaWidth = computed(() => {
     }
 }
 
-
 :deep(.ant-card-body) {
     padding: 15px 15px;
+}
+
+@import 'github-markdown-css';  /* 引入 GitHub Markdown 样式 */
+
+.markdown-body {
+  box-sizing: border-box;
+  min-width: 210px;
+  margin: 0 auto;
+  background-color: #fff;
+  color: #333;
+  font-size: 15px;
+}
+
+.markdown-body pre {
+  overflow: auto;
+  font-size: 85%;
+  line-height: 1.45;
+  border-radius: 3px;
+}
+
+:deep(pre) {
+    background-color: #fff;
+}
+
+:deep(code) {
+  padding: 2px 4px;
+  font-size: 85%;
+  background-color: rgba(27,31,35,.05);
+  border-radius: 3px;
+  margin: 0 0px;
 }
 
 </style>

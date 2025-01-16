@@ -4,6 +4,7 @@
           :data="filterTableData" 
           v-loading="loading"
           element-loading-text="正在拼命加载中..."
+          empty-text="无相关内容"
           boder     
           ref="multipleTableRef" 
           @selection-change="handleSelectionChange" 
@@ -11,7 +12,7 @@
           >
 
           <el-table-column fixed type="selection" style="flex: 1;" />
-          <el-table-column style="flex: 1;" label="Id" prop="id" />
+          <el-table-column style="flex: 1;" label="文档类型" prop="documentType" />
 
           <el-table-column style="flex: 210;" label="文档内容" prop="text" />
 
@@ -27,12 +28,29 @@
               </div>
             </template>
             <template #default="scope">
+
+              <el-button
+              v-if="(store.state.user.persona === '管理员' || store.state.user.persona === '超级管理员') && scope.row.documentType === '全员公开'"
+              size="small"
+              color="#626aef"
+              style="margin: 20px 0px;"
+              @click="editDocumentType(scope.row, '管理层公开')"
+              >设为仅管理层公开</el-button>
+
+              <el-button
+              v-else-if="store.state.user.persona === '管理员' || store.state.user.persona === '超级管理员'"
+              size="small"
+              type="success"
+              style="margin: 20px 0px;"
+              @click="editDocumentType(scope.row, '全员公开')"
+              >设为全员公开</el-button>
+
               <el-button
               size="small"
               type="danger"
               style="margin: 0 20px;"
               @click="handleDelete(scope.$index, scope.row)"
-              >Delete</el-button>
+              >删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -43,16 +61,17 @@
 <script lang='ts' setup>
 import { computed, ref } from 'vue'
 import { ElTable } from 'element-plus'
-import {getDocuments, deleteDocuments} from './api'
+import {getDocuments, deleteDocuments, editDocument} from './api'
 import {useStore} from 'vuex'
-import { cloneDeep } from 'lodash';
+import { cloneDeep, result } from 'lodash';
 import { message } from 'ant-design-vue';
 import { Search } from '@element-plus/icons-vue'
 
 
 interface Document {
   id: string
-  text: string
+  text: string,
+  documentType: string
 }
 let tableData = ref<Document[]>([])
 const getHeaders = () => {
@@ -107,6 +126,16 @@ const handleDeleteList = () => {
   })
 }
 
+const editDocumentType  = (row, operation) => {
+  loading.value = true
+  editDocument({id: row.id, operation: operation},{headers: getHeaders()}).then((result) => {
+    message.success(result.data.message)
+    getTableData()
+
+  }).catch((error) => {
+    message.error("系统错误")
+  })
+}
 
 const getTableData = () => {
   loading.value = true
@@ -116,7 +145,12 @@ const getTableData = () => {
     tableData.value = cloneDeep(result.data)
     loading.value = false
   }).catch((error)=> {
-    message.error("获取文档失败")
+    if(error.response.status === 404) {
+      message.info("当前没有上传的文档")
+    } else {
+      message.error("获取文档失败")
+    }
+    
     loading.value = false
   })
 }
